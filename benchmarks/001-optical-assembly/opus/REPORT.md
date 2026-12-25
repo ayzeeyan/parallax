@@ -22,7 +22,7 @@ It is one continuous take with no cuts, text or audio.
 ## Technical implementation
 
 - **Real lens.** `design_lens.py` optimizes an original six-element aspheric design with damped least squares. Computed
-  monochromatic RMS spots are 2.6–4.9 µm from 0° to 37.5° (focal length about 6.6 mm, about f/2, 8.0 mm track). The same
+  monochromatic RMS spots are 2.6–4.9 µm from 0° to 37.5° (focal length about 6.4 mm near the axis, about f/2, 8.0 mm track). The same
   `prescription.json` drives the glass meshes, barrel bores and light paths.
 - **Real rays.** Five field bundles of 15 rays are refracted by `optics.py`. Each beam takes its colour from the part of the
   picture where it lands. Shape keys keep every vertex attached to its part.
@@ -55,8 +55,8 @@ Contrast at +0.2 EV. ASUS S3407CA, Core Ultra 7 255H, 16 GB shared memory.
 
 Film frames averaged 29.0 s (13.9–57.0 s) with a 0.4-frame shutter. Encoding with x264 slow, CRF 14, took 5.9 s.
 
-Verified: 180 decoded frames, 6.000 s, H.264 yuv420p BT.709, no pipeline warnings. SSIM is 0.9953 between encode and
-source, and 0.9990 between frames 180 and 1. A frame-difference scan found no isolated flicker.
+Verified: 180 decoded frames, 6.000 s, H.264 yuv420p BT.709, no pipeline warnings, and all 15 repository tests pass with integration enabled. SSIM is 0.9953 between the encode and
+the source after the same Rec.709 conversion, and 0.9990 between frames 180 and 1. A frame-difference scan found no isolated flicker.
 
 ## Simplifications and limitations
 
@@ -66,7 +66,8 @@ source, and 0.9990 between frames 180 and 1. A frame-difference scan found no is
 - Actuator magnets, flex cable, spacers and adhesive are omitted. The lens was optimized at one wavelength, without tolerancing.
 - For about five frames near 5.3 s the closing barrel fills much of the view with soft focus.
 - Review used stills, contact sheets, crops and frame differences. It was not watched in real time or on a physical phone.
-- The full integration test suite was not run. The 15 standard tests ran with the live Blender test skipped, before the final formatting pass.
+- The film uses the studio's standard sRGB to Rec.709 conversion. In players that skip the reverse conversion its shadows look
+  lighter than the stills, by about 10 of 255 levels in measured dark patches.
 
 ## Artifacts
 

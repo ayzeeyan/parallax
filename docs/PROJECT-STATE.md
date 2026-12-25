@@ -1,6 +1,6 @@
 # Current state · 2026-12-25
 
-Phase 0A complete on main. No active production. Phase 0B is prepared and awaits a separate assignment. The full smartphone production remains outside scope.
+Phase 0A complete on main. Phase 0B, the independent optical assembly benchmark, is in progress. The full smartphone production remains outside scope.
 
 **Verified here** — Blender 5.3.1, Intel oneAPI, CPU, EEVEE, x264, Quick Sync H.264. Study 000 is a 72-frame, 24 fps preview plus full-HD hero and macro stills. All 15 tests passed with integration enabled. The [report](../reports/PHASE-00A-REPORT.md) lists local artifacts and the [timings](BENCHMARKS.md) cover planning assumptions.
 
