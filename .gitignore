@@ -32,3 +32,4 @@ blendcache_*/
 *.bphys
 Thumbs.db
 .DS_Store
+/reports/benchmark-001/
