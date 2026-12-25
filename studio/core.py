@@ -15,6 +15,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKER = ROOT / "studio/blender.py"
+ENGINES = dict(cycles="CYCLES", eevee="BLENDER_EEVEE", prism="PRISM")
+PRISM_PATHS = dict(bounces=4, glass=22)  # opaque bounces and glass surfaces per light path
 
 
 def read(path):
@@ -133,6 +135,12 @@ def settings(args):
         or fps not in (24, 30, 60)
     ):
         raise ValueError("Expected even WxH >=16, positive samples, 24/30/60 fps")
+    if args.engine == "prism":
+        if args.device or args.gpu_denoise:
+            raise ValueError("Prism always traces and denoises on the GPU. Omit --device and --gpu-denoise.")
+        if args.noise_threshold is not None or args.min_samples is not None:
+            raise ValueError("Adaptive sampling requires Cycles.")
+        profile.setdefault("prefilter", "FAST")
     if args.engine == "eevee":
         if args.device:
             raise ValueError("EEVEE manages its GPU. Omit --device.")
@@ -154,7 +162,12 @@ def settings(args):
         raise ValueError("--min-samples requires a positive --noise-threshold")
     if threshold:
         profile.update(noise_threshold=threshold, min_samples=minimum)
-    tuned = threshold or "prefilter" in profile
+    tuned = args.engine == "cycles" and (threshold or "prefilter" in profile)
+    tuned = tuned or (args.engine == "eevee" and "prefilter" in profile)
+    if args.engine == "prism":
+        from studio import prism
+
+        inputs.extend(prism.sources())
     adapter = ROOT / "studio/tune.py"
     if args.gpu_denoise:
         if not profile["denoise"] or (args.device or default_device()) != "oneapi":
@@ -175,14 +188,18 @@ def settings(args):
         fps=fps,
         count=frame_count(data["seconds"], fps),
         seed=data["seed"],
-        engine="CYCLES" if args.engine == "cycles" else "BLENDER_EEVEE",
+        engine=ENGINES[args.engine],
         device=(args.device or default_device()) if args.engine == "cycles" else "graphics",
         blender=version[:5],
         inputs={p.relative_to(ROOT).as_posix(): digest(p) for p in inputs},
     )
+    if args.engine == "prism":
+        job.update(PRISM_PATHS)
     key = hashlib.sha256(json.dumps(job, sort_keys=True).encode()).hexdigest()[:16]
     job["key"] = key
     job["script"] = str(folder / "scene.py")
+    if args.engine == "prism":
+        job["bundle"] = str(prism.bundle_folder(job, args.output.resolve()))
     if tuned:
         job["builder"] = job["script"]
         job["script"] = str(adapter)
@@ -227,7 +244,7 @@ def pending(job, frames):
     return missing
 
 
-def render(job, frames, resume=False, save=False, build_only=False):
+def render(job, frames, resume=False, save=False, build_only=False, retries=2):
     folder = Path(job["folder"])
     folder.mkdir(parents=True, exist_ok=True)
     todo = [] if build_only else (pending(job, frames) if resume else list(frames))
@@ -236,20 +253,30 @@ def render(job, frames, resume=False, save=False, build_only=False):
         return
     run = uuid.uuid4().hex[:10]
     plan = folder / f"job-{run}.json"
-    write(plan, dict(job, frames=todo, save=save, first=frames[0]))
-    args = [
-        executable("blender"),
-        "-b",
-        "--factory-startup",
-        "--python-exit-code",
-        "7",
-        "-P",
-        str(WORKER),
-        "--",
-        str(plan),
-    ]
-    print(folder, flush=True)
     started = time.perf_counter()
+    env = None
+    if job["engine"] == "PRISM":
+        from studio import prism
+
+        if save:
+            raise ValueError("Prism reads scenes through Blender. Save the .blend with --engine cycles.")
+        prism.prepare(job)
+        write(plan, dict(job, frames=todo, **prism.options()))
+        args, env = prism.command(plan), prism.environment()
+    else:
+        write(plan, dict(job, frames=todo, save=save, first=frames[0]))
+        args = [
+            executable("blender"),
+            "-b",
+            "--factory-startup",
+            "--python-exit-code",
+            "7",
+            "-P",
+            str(WORKER),
+            "--",
+            str(plan),
+        ]
+    print(folder, flush=True)
     stats = {"frames": [], "run": run}
     complete = False
     log = plan.with_suffix(".log")
@@ -261,6 +288,7 @@ def render(job, frames, resume=False, save=False, build_only=False):
             stderr=subprocess.STDOUT,
             encoding="utf8",
             errors="replace",
+            env=env,
         ) as proc,
     ):
         try:
@@ -291,10 +319,17 @@ def render(job, frames, resume=False, save=False, build_only=False):
                     )
                 elif line.strip() == "COMPLETE":
                     complete = True
-                elif "Saved:" not in line:
+                elif "Saved:" not in line and not line.startswith("TIMING "):
                     print(line.rstrip(), flush=True)
-            if proc.wait() or not complete or len(stats["frames"]) != len(todo):
-                raise RuntimeError(f"Blender failed (exit {proc.returncode}). See {log}")
+            failed = proc.wait() or not complete or len(stats["frames"]) != len(todo)
+            if failed and job["engine"] == "PRISM" and stats["frames"] and retries:
+                # A driver reset loses the process, not the finished frames.
+                stats["wall_s"] = time.perf_counter() - started
+                write(folder / f"stats-{run}.json", dict(stats, interrupted=True))
+                print(f"GPU process stopped after {len(stats['frames'])} frames. Resuming.", flush=True)
+                return render(job, frames, resume=True, retries=retries - 1)
+            if failed:
+                raise RuntimeError(f"Renderer failed (exit {proc.returncode}). See {log}")
         except BaseException:
             if proc.poll() is None:
                 proc.terminate()

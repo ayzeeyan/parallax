@@ -38,7 +38,7 @@ def parser():
         cmd.add_argument(
             "--profile", choices=list(read(ROOT / "config/profiles.json")), default="preview"
         )
-        cmd.add_argument("--engine", choices=["cycles", "eevee"], default="cycles")
+        cmd.add_argument("--engine", choices=["cycles", "eevee", "prism"], default="cycles", help="prism is the fast path tracer")
         cmd.add_argument(
             "--device",
             choices=["cpu", "oneapi"],
