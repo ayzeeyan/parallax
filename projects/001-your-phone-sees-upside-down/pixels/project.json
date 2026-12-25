@@ -1,0 +1,20 @@
+{
+ "id": "p001-pixels",
+ "title": "P001 shot 4: pixel by pixel",
+ "seconds": 6.8,
+ "fps": 30,
+ "seed": 7,
+ "variants": [
+  "film"
+ ],
+ "inputs": [
+  "projects/001-your-phone-sees-upside-down/kit/stage.py",
+  "projects/001-your-phone-sees-upside-down/assets/photo.png",
+  "benchmarks/001-optical-assembly/opus/optics.py",
+  "benchmarks/001-optical-assembly/opus/picture.py",
+  "benchmarks/001-optical-assembly/opus/prescription.json",
+  "benchmarks/001-optical-assembly/opus/scene.py",
+  "benchmarks/001-optical-assembly/opus/shading.py",
+  "benchmarks/001-optical-assembly/opus/shapes.py"
+ ]
+}

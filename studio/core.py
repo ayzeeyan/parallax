@@ -62,6 +62,7 @@ def projects(root=ROOT):
     result = {}
     for pattern in (
         "projects/*/project.json",
+        "projects/*/*/project.json",
         "benchmarks/*/project.json",
         "benchmarks/*/*/project.json",
     ):

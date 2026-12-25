@@ -1,0 +1,103 @@
+1
+00:00:00,160 --> 00:00:01,380
+This is what your phone's camera
+
+2
+00:00:01,400 --> 00:00:02,810
+actually sees.
+
+3
+00:00:02,860 --> 00:00:04,240
+Every photo you've ever taken
+
+4
+00:00:04,260 --> 00:00:06,140
+started upside down.
+
+5
+00:00:06,160 --> 00:00:07,940
+But the world's the right way up.
+
+6
+00:00:07,960 --> 00:00:09,390
+And so is your screen.
+
+7
+00:00:09,660 --> 00:00:11,410
+So what happens in between?
+
+8
+00:00:12,060 --> 00:00:12,860
+Behind this glass
+
+9
+00:00:12,880 --> 00:00:15,070
+is a stack of tiny lenses.
+
+10
+00:00:15,460 --> 00:00:16,260
+Light from the top
+
+11
+00:00:16,280 --> 00:00:17,640
+comes in heading down,
+
+12
+00:00:17,660 --> 00:00:19,310
+so it lands at the bottom.
+
+13
+00:00:19,360 --> 00:00:20,240
+Light from the bottom
+
+14
+00:00:20,260 --> 00:00:20,760
+heads up,
+
+15
+00:00:20,780 --> 00:00:22,510
+and lands at the top.
+
+16
+00:00:22,560 --> 00:00:23,560
+The paths cross,
+
+17
+00:00:23,580 --> 00:00:25,530
+and the whole picture flips.
+
+18
+00:00:25,560 --> 00:00:27,180
+The sensor doesn't mind.
+
+19
+00:00:27,200 --> 00:00:28,160
+It just measures light,
+
+20
+00:00:28,180 --> 00:00:29,840
+pixel by pixel.
+
+21
+00:00:29,860 --> 00:00:31,300
+Then your phone puts those pixels
+
+22
+00:00:31,320 --> 00:00:32,830
+the right way up.
+
+23
+00:00:34,260 --> 00:00:35,080
+And your eyes?
+
+24
+00:00:35,100 --> 00:00:36,140
+Same trick.
+
+25
+00:00:36,160 --> 00:00:37,980
+Right now, at the back of your eye,
+
+26
+00:00:38,000 --> 00:00:39,850
+this video is upside down.

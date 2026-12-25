@@ -1,0 +1,137 @@
+{
+ "note": "Each phrase uses the next words of its script line. | breaks a line. *amber* and _teal_ follow the two bundles of light. ~turns over~ after it is spoken, !turns upright! while it is spoken.",
+ "size": 88,
+ "y": 1400,
+ "lines": {
+  "see": {
+   "y": [
+    350,
+    235
+   ],
+   "phrases": [
+    "This is what your|phone's camera",
+    "actually sees."
+   ]
+  },
+  "every": {
+   "y": 350,
+   "phrases": [
+    "Every photo|you've ever taken",
+    "started|~upside down.~"
+   ]
+  },
+  "world": {
+   "y": 1440,
+   "phrases": [
+    "But the world's|the right way up.",
+    "And so is|your screen."
+   ]
+  },
+  "between": {
+   "y": 1440,
+   "phrases": [
+    "So what happens|in between?"
+   ]
+  },
+  "stack": {
+   "y": 1400,
+   "phrases": [
+    "Behind this glass",
+    "is a stack of|tiny lenses."
+   ]
+  },
+  "top": {
+   "y": 1400,
+   "phrases": [
+    "Light from the *top*",
+    "comes in|heading *down,*",
+    "so it lands|at the *bottom.*"
+   ]
+  },
+  "bottom": {
+   "y": 1400,
+   "phrases": [
+    "Light from the _bottom_",
+    "heads _up,_",
+    "and lands|at the _top._"
+   ]
+  },
+  "cross": {
+   "y": 1500,
+   "phrases": [
+    "The paths cross,",
+    "and the whole|picture ~flips.~"
+   ]
+  },
+  "measure": {
+   "y": 1440,
+   "phrases": [
+    "The sensor|doesn't mind.",
+    "It just|measures light,",
+    "pixel by pixel."
+   ]
+  },
+  "right": {
+   "y": 1440,
+   "phrases": [
+    "Then your phone|puts those pixels",
+    "!the right way up.!"
+   ]
+  },
+  "eyes": {
+   "y": 1440,
+   "phrases": [
+    "And your eyes?",
+    "Same trick."
+   ]
+  },
+  "now": {
+   "y": 360,
+   "phrases": [
+    "Right now, at the|back of your eye,",
+    "this video is|~upside down.~"
+   ]
+  }
+ },
+ "labels": {
+  "shot": "p001-path",
+  "items": [
+   {
+    "text": "TOP",
+    "tone": "amber",
+    "anchor": "lamp",
+    "dx": 0,
+    "dy": -170,
+    "from": 10.55,
+    "to": 12.3
+   },
+   {
+    "text": "BOTTOM",
+    "tone": "teal",
+    "anchor": "shore",
+    "dx": 0,
+    "dy": 95,
+    "from": 10.65,
+    "to": 12.3
+   },
+   {
+    "text": "BOTTOM",
+    "tone": "teal",
+    "anchor": "shore-image",
+    "dx": 0,
+    "dy": -190,
+    "from": 10.8,
+    "to": 12.3
+   },
+   {
+    "text": "TOP",
+    "tone": "amber",
+    "anchor": "lamp-image",
+    "dx": 0,
+    "dy": 190,
+    "from": 10.95,
+    "to": 12.3
+   }
+  ]
+ }
+}

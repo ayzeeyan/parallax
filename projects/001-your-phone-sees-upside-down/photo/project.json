@@ -1,0 +1,14 @@
+{
+ "id": "p001-photo",
+ "title": "P001 plate: the photograph",
+ "seconds": 0.2,
+ "fps": 30,
+ "seed": 7,
+ "variants": [
+  "plate"
+ ],
+ "inputs": [
+  "projects/001-your-phone-sees-upside-down/kit/stage.py",
+  "projects/001-your-phone-sees-upside-down/kit/coast.py"
+ ]
+}

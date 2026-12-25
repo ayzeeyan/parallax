@@ -1,0 +1,5 @@
+{
+ "fps": 30, "seconds": 40.0,
+ "shots": [["p001-chip", 0.0, 6.0], ["p001-world", 6.0, 5.7], ["p001-path", 11.7, 13.7], ["p001-pixels", 25.4, 6.8], ["p001-home", 32.2, 2.0], ["p001-eye", 34.2, 5.8]],
+ "voice": {"see": 0.2, "every": 2.9, "world": 6.2, "between": 9.7, "stack": 12.1, "top": 15.5, "bottom": 19.4, "cross": 22.6, "measure": 25.6, "right": 29.9, "eyes": 34.3, "now": 36.2}
+}

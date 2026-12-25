@@ -1,0 +1,54 @@
+{
+ "voice": "af_heart",
+ "speed": 1,
+ "lines": [
+  [
+   "see",
+   "This is what your phone's camera actually sees."
+  ],
+  [
+   "every",
+   "Every photo you've ever taken started upside down."
+  ],
+  [
+   "world",
+   "But the world's the right way up. And so is your screen."
+  ],
+  [
+   "between",
+   "So what happens in between?"
+  ],
+  [
+   "stack",
+   "Behind this glass is a stack of tiny lenses."
+  ],
+  [
+   "top",
+   "Light from the top comes in heading down, so it lands at the bottom."
+  ],
+  [
+   "bottom",
+   "Light from the bottom heads up, and lands at the top."
+  ],
+  [
+   "cross",
+   "The paths cross, and the whole picture flips."
+  ],
+  [
+   "measure",
+   "The sensor doesn't mind. It just measures light, pixel by pixel."
+  ],
+  [
+   "right",
+   "Then your phone puts those pixels the right way up."
+  ],
+  [
+   "eyes",
+   "And your eyes? Same trick."
+  ],
+  [
+   "now",
+   "Right now, at the back of your eye, this video is upside down."
+  ]
+ ]
+}

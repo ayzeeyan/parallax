@@ -1,0 +1,21 @@
+{
+ "id": "p001-world",
+ "title": "P001 shots 2 and 5: the phone and the real place",
+ "seconds": 5.7,
+ "fps": 30,
+ "seed": 7,
+ "variants": [
+  "ask"
+ ],
+ "inputs": [
+  "projects/001-your-phone-sees-upside-down/kit/stage.py",
+  "projects/001-your-phone-sees-upside-down/assets/photo.png",
+  "projects/001-your-phone-sees-upside-down/kit/coast.py",
+  "benchmarks/001-optical-assembly/opus/optics.py",
+  "benchmarks/001-optical-assembly/opus/picture.py",
+  "benchmarks/001-optical-assembly/opus/prescription.json",
+  "benchmarks/001-optical-assembly/opus/scene.py",
+  "benchmarks/001-optical-assembly/opus/shading.py",
+  "benchmarks/001-optical-assembly/opus/shapes.py"
+ ]
+}
