@@ -1,5 +1,10 @@
 {
   "id": "001-astra",
   "benchmark": "001-optical-assembly",
-  "title": "Original optical assembly visualization"
+  "title": "Iris / Six",
+  "seconds": 5,
+  "fps": 30,
+  "seed": 2419,
+  "variants": ["film", "plates"],
+  "inputs": []
 }
