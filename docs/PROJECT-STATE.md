@@ -1,11 +1,13 @@
 # Current state · 2026-12-25
 
-Phase 0C technical evaluation complete on main. Phase 0A and the Astra and Opus independent submissions remain frozen. No collection, scoring of submissions, migration or full production authorized.
+Phase 0D complete on main. Claude Opus 5.6 is the primary developer and creative lead. GPT-6.3-Astra is no longer available and its work stays as history. Both optical submissions and their reference renders remain frozen.
 
-**Verified here** — Blender 5.3.1, Intel oneAPI, CPU, EEVEE, x264, Quick Sync H.264. Study 000 is a 72-frame, 24 fps preview plus full-HD hero and macro stills. All 15 tests passed with integration enabled. The [report](../reports/PHASE-00A-REPORT.md) lists local artifacts and the [timings](BENCHMARKS.md) cover planning assumptions.
+**Use now** — Prism, the hardware path tracer, for finished frames. `--engine prism` with `--profile swift` (0.75 s/frame, export with `--hd spline36`), `cinema` (1.4 s/frame) or `hero` for stills. Read [the skill](../.skills/prism-rendering/SKILL.md) before authoring. Cycles remains the reference and covers what Prism does not support.
 
-**Resume** — From the root use `python studio.py doctor`, `python studio.py render 000 --device oneapi --resume` and `python studio.py inspect 000 --device oneapi --safe`. Generated files remain on this machine. See [production](PRODUCTION.md) to regenerate from source. Avoid changing the worker or study just to inspect an earlier job.
+**Showcase** — `projects/optical`, 14 s. `benchmarks/phase00d` is the frozen Opus film re-rendered for comparison. [Report](../reports/PHASE-00D-REPORT.md) lists media, timings, commands and limits.
 
-**Limits** — Shared memory, untested master resolution and long-run thermals. EXR was smoke-tested only. Use PNG for the current CLI. No real-time review or platform upload was performed.
+**Verified** — 26 tests with integration on. Original Cycles job keys are unchanged. Earlier results are in [Phase 0A](../reports/PHASE-00A-REPORT.md), [Phase 0C](../reports/PHASE-00C-PERFORMANCE.md) and [timings](BENCHMARKS.md).
 
-**Phase 0C** — [Report](../reports/PHASE-00C-PERFORMANCE.md) and [local review](../renders/phase00c/review/index.html). All 20 integration-enabled tests passed. For new optical shots on this laptop use `--profile balanced --device oneapi --gpu-denoise --prefilter accurate`, then export with `--hd`. Plan with `estimate` and reuse with `render --resume`. The mechanical WebGL, WebGPU and Rust trials remain isolated. Preserve other participants' workspaces. Await a new assignment.
+**Limits** — One GPU job at a time. Area lights only, no volumes or subsurface. Renders over ten minutes, master resolution, sound and uploads are untested.
+
+**Next** — Await a new assignment. A first real 30-second Short is the natural test.

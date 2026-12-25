@@ -26,11 +26,10 @@ In environments without repository loading, open this file explicitly.
 
 ## Team
 
-Astra initially leads graphics engineering, architecture and simulation.
-Opus initially leads art direction, storytelling, lighting and composition.
-Sonnet initially leads production engineering, supporting assets and tooling.
-All three may create, implement, test and critique within their assignments.
-Future specialization depends on results.
+Opus 5.6 is the primary developer, graphics engineer, creative director and
+production engineer. GPT-6.3-Astra is no longer available. Its commits, reports,
+benchmark submission and subject tag stay as historical record.
+Sonnet supports with production engineering, assets and tooling when assigned.
 
 For independent benchmarks, read the shared brief and work only in your lane.
 Keep peer workspaces and outputs closed until all participants finish.
@@ -44,7 +43,7 @@ Visible media must contain no author identifiers. Keep blind review keys private
 - Commit logical changes locally. Preserve unrelated work and published history.
 - Push only on explicit request. Keep generated media and local settings ignored.
 - Prefix every subject with the actual author's tag and a space.
-  - `[GPT-6.3-Astra]`
+  - `[GPT-6.3-Astra]` (history only)
   - `[Claude-Opus-5.6]`
   - `[Claude-Sonnet-5.6]`
 
@@ -52,9 +51,12 @@ Visible media must contain no author identifiers. Keep blind review keys private
 
 - `studio.py` is the entry point. `studio/` holds reusable Python infrastructure.
 - `studio/blender.py` runs in Blender. Keep host dependencies out of it.
+- `studio/prism/` is the Rust path tracer for finished frames. `studio/prism.py` hosts it.
+  `studio/prism_export.py` runs in Blender. Start with `.skills/prism-rendering/SKILL.md`.
 - `config/profiles.json` sets shared quality levels. Machine settings stay local.
 - `benchmarks/000-environment/` contains the procedural fader study.
 - `benchmarks/001-optical-assembly/BRIEF.md` defines the next independent task.
+- `projects/optical/` is the current showcase and the authoring example.
 - Add future productions under `projects/<slug>/`. See `docs/PRODUCTION.md`.
 - `assets/README.md` covers provenance, rights and large sources.
 - `renders/` contains regenerable scenes, PNGs, logs, plans and timing data.
@@ -73,11 +75,13 @@ python studio.py render 000 --resume
 python studio.py validate 000
 python studio.py inspect 000 --safe
 python studio.py export 000
+python studio.py render optical --engine prism --profile cinema --resume
 python studio.py benchmark
 python -m unittest discover -s tests -v
 ```
 
 Keep the same profile, device, variant, overrides and output root downstream.
+Use `--engine prism` with `cinema` for finished motion and `hero` for stills.
 Defaults select preview, Cycles and the first variant. CPU works without local setup.
 Use `--device oneapi` on the verified Intel machine or `--device cpu` for fallback.
 Use `--engine eevee` alone for rasterization. Avoid concurrent renders here.

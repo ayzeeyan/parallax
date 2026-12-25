@@ -3,7 +3,7 @@ name: rendering
 description: Choose quality, render inclusive ranges and recover interrupted jobs.
 ---
 
-Check free memory and space, then pick the device using docs/BENCHMARKS.md. Run one Blender worker at a time on this laptop. Preview and production use motion blur. Draft omits it.
+For finished shots start with [prism-rendering](../prism-rendering/SKILL.md). The steps below apply to every engine. Check free memory and space, then pick the device using docs/BENCHMARKS.md. Run one Blender worker at a time on this laptop. Preview and production use motion blur. Draft omits it.
 
 ```powershell
 python studio.py render 000 --profile draft --frames 33-35 --resume

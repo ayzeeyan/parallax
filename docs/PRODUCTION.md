@@ -15,6 +15,11 @@ Start with `python studio.py doctor` and `python studio.py list`. Use `python st
 | balanced | 900×1600 | 12 | on |
 | premium | 1080×1920 | 20 | on |
 | reference | 1080×1920 | 48 | on |
+| swift | 900×1600 | 6 | on, for `--engine prism`, export with `--hd spline36` |
+| cinema | 1080×1920 | 8 | on, for `--engine prism` |
+| hero | 1080×1920 | 24 | on, for `--engine prism` |
+
+**Prism is the everyday path for finished frames.** Use `--engine prism --profile cinema`. It reads the same Blender builders and accepts any profile. It needs Rust to build and a Vulkan adapter with ray queries. See [the skill](../.skills/prism-rendering/SKILL.md) and [Phase 0D](../reports/PHASE-00D-REPORT.md). The remaining advice in this section concerns Cycles.
 
 Cycles uses fixed sampling and OpenImageDenoise. EEVEE uses its own render sample count. Change shared defaults in config/profiles.json or pass `--size 720x1280`, `--samples 12` and `--fps 24`, `30` or `60` as needed. Use even dimensions for H.264. Master is optional and may exceed this machine's shared memory budget.
 

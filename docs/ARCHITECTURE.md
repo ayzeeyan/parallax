@@ -18,6 +18,12 @@ The worker writes 16-bit RGB PNG after the view transform. This is a lossless re
 
 `studio/media.py` uses [image2](https://ffmpeg.org/ffmpeg-formats.html#image2-1) with explicit input rate, starting frame and count. [zscale](https://ffmpeg.org/ffmpeg-filters.html#zscale) maps full sRGB RGB to BT.709 transfer, primaries, matrix and limited YUV with dithering for 8-bit 4:2:0. H.264 MP4 uses faststart and explicit tags per [YouTube SDR guidance](https://support.google.com/youtube/answer/1722171?hl=en). A temporary MP4 must pass [FFprobe](https://ffmpeg.org/ffprobe.html) checks before replacement. Video review reverses the transfer and range into sRGB. Pillow provides 8-bit working previews. Sequence stills are copied at their original precision. Display calibration and platform transcoding remain external.
 
+## Prism
+
+`studio/prism_export.py` runs a production's builder in Blender once and writes a bundle with evaluated meshes, per-frame transforms, materials, lights, cameras, a baked world and the view transform as a lookup table. `studio/prism/` is a Rust program using [wgpu](https://docs.rs/wgpu/30.0.2/wgpu/) compute shaders with Vulkan ray queries. It loads the OpenImageDenoise library that ships with Blender. The host in `studio/prism.py` compiles it on demand. Jobs, stamps, resume, validation and export are the same as for Blender.
+
+The frame key adds the renderer source and bundle identity. The bundle key covers the production, exporter, timing, size and variant, so sampling and shader changes skip Blender. WebGL has no ray tracing API. The measured cost of a shader BVH is in the [Phase 0D report](../reports/PHASE-00D-REPORT.md). The wgpu ray query feature is marked experimental upstream, so versions are pinned in `Cargo.lock`.
+
 ## Shared context
 
 [Codex discovery](https://developers.openai.com/codex/guides/agents-md/) and [Claude Code memory](https://code.claude.com/docs/en/memory) inform the single shared instruction file and Windows-friendly import. Manual reading works without discovery. The [Opus 5.6 guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6) and [Sonnet 5.6 guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6) informed explicit visual expectations, clear stopping conditions and bounded research. No model settings are stored here. Cross-client automatic import was not tested.
