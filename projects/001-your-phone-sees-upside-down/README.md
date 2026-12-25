@@ -21,7 +21,7 @@ python $p/post/narrate.py                    # local voice and word times
 python $p/post/sound.py                      # stems and mix in renders/p001/audio
 python $p/post/captions.py                   # caption frames and captions.srt
 python $p/post/assemble.py cinema            # clean and captioned films in exports/p001
-python $p/post/review.py exports/p001/001-your-phone-sees-upside-down-captioned.mp4
+python $p/post/deliver.py                    # stills, stems, contact sheet and phone preview
 ```
 
 - Use `render.py preview performance` and `assemble.py preview` for a fast draft.

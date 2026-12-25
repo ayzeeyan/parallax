@@ -50,7 +50,7 @@ mat["prism"] = json.dumps({"dispersion": 0.02})
 | `turned` | lathe marks per unit of radius, with `bump` as height |
 | `vary`, `vary_scale` | slow roughness variation |
 | `dispersion` | index spread from red to blue, 0.01–0.04 looks natural |
-| `images`, `focus`, `gain` | image names, layer position and strength. A string names an animated Value node |
+| `images`, `focus`, `gain` | image names, layer position and strength. A string names an animated Value node. All picture materials in a scene share one stack, so give each the same `images` list |
 | `head`, `gain` | beam progress and strength, using mesh attributes `travel` and `tone` |
 | `quiet` | reflections in this glass do not show beams |
 

@@ -18,7 +18,7 @@ Inversion here means the optical image. It is unrelated to the mirrored preview 
 ## Simplifications
 
 - The miniature lighthouse stands in for a distant one. Rays inside the lens are those of a distant scene, so the bend at the first surface is approximate.
-- Air between the last lens and the sensor is stretched by 7.6 mm, so the picture can be seen. Real modules leave well under a millimetre or two.
+- Air between the last lens and the sensor is stretched by 7.6 mm, so the picture can be seen. Real modules leave only a fraction of that.
 - Seven rays stand for all the light from a point. Visible beams are illustrative.
 - The sensor is drawn as if bare, with a full-colour picture. Real sensors sit under microlenses and a colour filter array, and record one colour per pixel. The 90 x 120 grid stands for millions of pixels.
 - "Puts those pixels the right way up" covers mounting angle, readout order, motion sensing and orientation tags. Phones differ in how they divide this, and most sensors are also mounted sideways.

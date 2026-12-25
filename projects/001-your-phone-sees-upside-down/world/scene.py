@@ -46,8 +46,8 @@ def place(scene, job):
     ):
         lamp = stage.softbox(name, pos, size, power * SCALE**2, color, target)
         lamp.parent = root
-    stage.softbox("Rail left", (-190, 10, 60), (30, 260), 520000, (1, 0.60, 0.36), (0, 0, 20))
-    stage.softbox("Rail right", (200, -60, 90), (34, 260), 420000, (0.56, 0.76, 1), (0, 0, 20))
+    stage.softbox("Rail left", (-190, 10, 60), (30, 260), 150000, (1, 0.60, 0.36), (0, 0, 20))
+    stage.softbox("Rail right", (200, -60, 90), (34, 260), 170000, (0.56, 0.76, 1), (0, 0, 20))
     stage.softbox("Front glow", (60, -330, 260), (240, 90), 900000, (0.80, 0.88, 1), (0, 0, 30))
     return dict(parts, spin=spin, info=info, live=live)
 

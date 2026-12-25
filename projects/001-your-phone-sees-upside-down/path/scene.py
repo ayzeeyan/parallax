@@ -88,7 +88,7 @@ def build(scene, job):
         spot_mat, spot = stage.glow_material("Landing " + name, tone, 0)
         o = stage.sp.lathe("Landing " + name, [(0, 0), (0.17, 0)], spot_mat, None, 32, closed=False)
         o.location = landing
-        beams[name], landed[name] = (head, level, spot), landing
+        beams[name], landed[name] = (head, level, spot, o), landing
     print("RAYS lamp", tuple(lamp), "shore", tuple(shore), "scale", scale, flush=True)
 
     stage.backdrop(scene.world, (-0.9, 0.15, -0.35), inner=(0.060, 0.046, 0.066), mid=(0.016, 0.019, 0.032))
@@ -122,13 +122,15 @@ def build(scene, job):
         # The miniature waits out of sight while the lenses introduce themselves.
         key(f, root, "location", home if t > 2.4 else home + Vector((0, 0, 400)))
         for name, (a, b) in (("top", RAY_TOP), ("foot", RAY_FOOT)):
-            head, level, spot = beams[name]
+            head, level, spot, marker = beams[name]
             dial(f, head, -0.05 + 1.2 * min(1, max(0, (t - a) / (b - a))) ** 1.15)
             quiet = 0.55 if name == "top" and 7.6 < t < 10.6 else 1.0
             quiet = track([(7.3, 1.0), (8.0, 0.35), (10.3, 0.35), (11.0, 1.0)], t) if name == "top" else 1.0
             dial(f, level, 0.70 * quiet * (1 - settle_in))
             hit = smooth((t - b + 0.12) / 0.16)
-            dial(f, spot, hit * (5.5 + 9 * (1 - smooth((t - b) / 0.5))) * quiet * (1 - settle_in))
+            power = hit * (5.5 + 9 * (1 - smooth((t - b) / 0.5))) * quiet * (1 - settle_in)
+            dial(f, spot, power)
+            key(f, marker, "hide_render", power < 0.02)  # an unlit marker would be a black dot on the picture
         dial(f, focus, track([(12.05, 5.0), (12.95, 0.0)], t))
         dial(f, gain, track([(11.9, 0.0), (12.65, 1.15)], t))
         woke = smooth((t - 0.1) / 1.2)

@@ -57,7 +57,8 @@ Visible media must contain no author identifiers. Keep blind review keys private
 - `benchmarks/000-environment/` contains the procedural fader study.
 - `benchmarks/001-optical-assembly/BRIEF.md` defines the next independent task.
 - `projects/optical/` is the current showcase and the authoring example.
-- Add future productions under `projects/<slug>/`. See `docs/PRODUCTION.md`.
+- `projects/001-your-phone-sees-upside-down/` is the first finished Short. Its README has the full pipeline.
+- Add future productions under `projects/<slug>/`, or one subfolder per shot. See `docs/PRODUCTION.md`.
 - `assets/README.md` covers provenance, rights and large sources.
 - `renders/` contains regenerable scenes, PNGs, logs, plans and timing data.
 - `previews/` contains visual checks. `exports/` contains encoded media.

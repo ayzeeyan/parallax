@@ -136,9 +136,10 @@ def build(scene, job):
         z = track([(0, near), (1.7, near * 0.86), (2.55, 1.0), (3.5, far_z + 9), (5.6, far_z), (5.8, far_z)], t)
         key(f, wide, "value", 1 - 0.92 * smooth((t - 0.25) / 0.6) + 0.55 * smooth((t - 1.5) / 0.8))
         dial(f, shine, 1.25)
-        dial(f, bright, 26 * (1 - smooth((t - 1.9) / 0.5)))
+        dial(f, bright, 26 * (1 - smooth((t - 1.55) / 0.68)))
         dial(f, layer, 2 - smooth((t - 3.5) / 1.9))
         dial(f, seen, smooth((t - 2.0) / 1.0))
         key(f, cornea, "hide_render", z < 7)
+        rack = smooth((t - 1.75) / 0.85)  # focus travels from the iris to the picture during the fall
         cam.pose(f, (0, 0, z), (0, 0, z - 10), blur=track([(0, 0.55), (1.7, 0.45), (2.4, 0.06), (3.4, 0.02)], t),
-                 focus=max(z - 0.1, 0.5) if t < 2.35 else z + BACK)  # fmt: skip
+                 focus=1 / (rack / (z + BACK) + (1 - rack) / max(z - 0.1, 0.5)))  # fmt: skip

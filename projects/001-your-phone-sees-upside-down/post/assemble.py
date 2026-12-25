@@ -5,6 +5,7 @@ Writes exports/p001/<name>-clean.mp4 and <name>-captioned.mp4 at 1080x1920, H.26
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -12,11 +13,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
+import importlib.util  # noqa: E402
+
 import studio.media as media  # noqa: E402
 from studio.core import pending, settings  # noqa: E402
-
-import studio as _  # noqa: E402,F401
-import importlib.util  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("studio_cli", ROOT / "studio.py")
 cli = importlib.util.module_from_spec(spec)
@@ -32,15 +32,26 @@ def jobs(profile):
         yield job
 
 
-def encode(work, dest, captions, total, final):
-    args = ["ffmpeg", "-hide_banner", "-v", "error", "-y"]
+def link(work):
+    """One numbered sequence of hard links, so the encoder reads a single stream and no pixels are copied."""
+    film = WORK / "film"
+    film.mkdir(parents=True, exist_ok=True)
+    n = 0
     for job in work:
-        args += ["-framerate", "30", "-start_number", "1", "-i", str(Path(job["folder"]) / "%06d.png")]
-    n = len(work)
+        for k in range(1, job["count"] + 1):
+            n += 1
+            dest = film / f"{n:06}.png"
+            dest.unlink(missing_ok=True)
+            os.link(Path(job["folder"]) / f"{k:06}.png", dest)
+    return film
+
+
+def encode(work, dest, captions, total, final):
+    args = ["ffmpeg", "-hide_banner", "-v", "error", "-y", "-framerate", "30", "-start_number", "1", "-i", str(WORK / "film/%06d.png")]
+    n = 1
     args += ["-i", str(WORK / "audio/mix.wav")]
     fit = "" if work[0]["size"] == [1080, 1920] else ",zscale=w=1080:h=1920:filter=spline36"
-    graph = "".join(f"[{i}:v]trim=end_frame={j['count']},setpts=PTS-STARTPTS,format=gbrp16le{fit}[v{i}];" for i, j in enumerate(work))
-    graph += "".join(f"[v{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0"
+    graph = f"[0:v]format=gbrp16le{fit}"
     if captions:
         args += ["-framerate", "30", "-start_number", "1", "-i", str(WORK / "captions/%06d.png")]
         graph += f",format=gbrp[plate];[{n + 1}:v]format=gbrap[words];[plate][words]overlay=format=gbrp:alpha=straight"
@@ -63,6 +74,7 @@ if __name__ == "__main__":
             raise SystemExit(f"{job['id']}: {len(missing)} frames missing, first {missing[0]}. Run post/render.py {profile}")
     total, final = sum(j["count"] for j in work), profile == "cinema"
     OUT.mkdir(parents=True, exist_ok=True)
+    link(work)
     name = "001-your-phone-sees-upside-down" if final else f"draft-{profile}"
     if "--captions-only" not in flags:
         encode(work, OUT / f"{name}-clean.mp4", False, total, final)
