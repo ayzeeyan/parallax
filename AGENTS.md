@@ -1,0 +1,107 @@
+# Parallax · shared instructions
+
+## Start here
+
+Parallax produces original cinematic educational Shorts for a global audience.
+The target is a clear physical idea that reads on a phone with sound off.
+Use native 9:16 composition. Aim for the finish of premium industrial photography.
+Treat the demonstration as one experiment. The studio's visual language is open.
+
+Read the current assignment and `docs/PROJECT-STATE.md`.
+Use `.skills/INDEX.md` to choose relevant `.skills/<name>/SKILL.md` files.
+Open those paths manually when your environment lacks discovery.
+Then read only the sources, decisions and artifacts needed for the task.
+This file is authoritative shared guidance. `CLAUDE.md` imports it.
+In environments without repository loading, open this file explicitly.
+
+## Working agreement
+
+- Work on the assigned objective through its acceptance criteria.
+- Make reversible implementation and creative choices independently.
+- Keep research proportionate. Prefer installed APIs and primary documentation.
+- Exercise your own judgment about prior advice. Record evidence behind decisions.
+- Preserve working code and other people's edits. Avoid unrelated refactors.
+- Finish verification and report concrete blockers, assumptions and residual risks.
+- Respect the phase boundary. Await a new assignment before starting a new phase.
+
+## Team
+
+Astra initially leads graphics engineering, architecture and simulation.
+Opus initially leads art direction, storytelling, lighting and composition.
+Sonnet initially leads production engineering, supporting assets and tooling.
+All three may create, implement, test and critique within their assignments.
+Future specialization depends on results.
+
+For independent benchmarks, read the shared brief and work only in your lane.
+Keep peer workspaces and outputs closed until all participants finish.
+Document shared fixes and make them available to each participant.
+Visible media must contain no author identifiers. Keep blind review keys private.
+
+## Git
+
+- Inspect `git status -sb` and relevant diffs before editing and committing.
+- Work on `main`. Stage explicit paths and review `git diff --cached`.
+- Commit logical changes locally. Preserve unrelated work and published history.
+- Push only on explicit request. Keep generated media and local settings ignored.
+- Prefix every subject with the actual author's tag and a space.
+  - `[GPT-6.3-Astra]`
+  - `[Claude-Opus-5.6]`
+  - `[Claude-Sonnet-5.6]`
+
+## Map
+
+- `studio.py` is the entry point. `studio/` holds reusable Python infrastructure.
+- `studio/blender.py` runs in Blender. Keep host dependencies out of it.
+- `config/profiles.json` sets shared quality levels. Machine settings stay local.
+- `benchmarks/000-environment/` contains the procedural fader study.
+- `benchmarks/001-optical-assembly/BRIEF.md` defines the next independent task.
+- Add future productions under `projects/<slug>/`. See `docs/PRODUCTION.md`.
+- `assets/README.md` covers provenance, rights and large sources.
+- `renders/` contains regenerable scenes, PNGs, logs, plans and timing data.
+- `previews/` contains visual checks. `exports/` contains encoded media.
+- `reports/generated/` holds machine results. Commit concise handoffs in `reports/`.
+
+## Commands from the root
+
+```powershell
+python studio.py doctor
+python studio.py list
+python studio.py build 000 --profile draft --frame 60
+python studio.py render 000 --profile draft --frames 33-35 --resume
+python studio.py render 000 --profile production --frame 49 --resume
+python studio.py render 000 --resume
+python studio.py validate 000
+python studio.py inspect 000 --safe
+python studio.py export 000
+python studio.py benchmark
+python -m unittest discover -s tests -v
+```
+
+Keep the same profile, device, variant, overrides and output root downstream.
+Defaults select preview, Cycles and the first variant. CPU works without local setup.
+Use `--device oneapi` on the verified Intel machine or `--device cpu` for fallback.
+Use `--engine eevee` alone for rasterization. Avoid concurrent renders here.
+Frames start at 1. Both endpoints are included. Reuse only verified matching frames.
+Consult `docs/ENVIRONMENT.md` and `docs/BENCHMARKS.md` for measured limits.
+
+## Build and review
+
+Use deterministic seeds, frame-based timing, portable paths and declared inputs.
+Keep production-specific geometry and art choices with their scene.
+Keep colors scene-linear through shading. Apply the chosen view transform once.
+Preserve lossless frames for delivery. Protect expensive sequences with `--resume`.
+Use original or documented, commercially cleared assets including fonts and audio.
+Keep source reproducible from a clean checkout and documented dependencies.
+
+Make visuals look better. Inspect actual rendered output and improve weak elements
+using your own artistic judgment. Review the sheet, mobile view and full-size frames.
+Check physical plausibility, silhouette, focus, reflections, contact and edge highlights.
+Check adjacent frames for motion continuity, jitter, denoising smears and clipping.
+Compare encoded frames with the source. Describe any limits on visual review.
+
+Run relevant tests after changes. For render integration set
+`$env:PARALLAX_INTEGRATION="1"` before running the suite.
+Exercise changed paths with real inputs. Distinguish expected warnings from errors.
+Update affected docs and skills when measured workflows change.
+Hand off the exact commands, artifact paths, results, risks and next authorized step.
+Keep `docs/PROJECT-STATE.md` short and current when phase status changes.

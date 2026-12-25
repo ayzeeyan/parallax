@@ -1,0 +1,13 @@
+# Production skills
+
+Open only the relevant files. These paths work without automatic discovery.
+
+| Task | Project skill |
+|---|---|
+| Add a production or change the CLI | [studio-development](studio-development/SKILL.md) |
+| Script and debug a Blender scene | [blender-production](blender-production/SKILL.md) |
+| Plan, render or repair a sequence | [rendering](rendering/SKILL.md) |
+| Convert, encode and verify SDR media | [ffmpeg-production](ffmpeg-production/SKILL.md) |
+| Review rendered work at multiple scales | [visual-inspection](visual-inspection/SKILL.md) |
+| Measure devices and set a time budget | [performance-optimization](performance-optimization/SKILL.md) |
+| Share changes, isolate benchmarks or hand off | [multi-model-collaboration](multi-model-collaboration/SKILL.md) |
