@@ -51,7 +51,7 @@ Contrast at +0.2 EV. ASUS S3407CA, Core Ultra 7 255H, 16 GB shared memory.
 | 03 exploded (`stack`) | 1440×2560 | 128 | 56.6 s | 5999 MiB |
 | 04 hero, inverted image (`sensor`) | 1440×2560 | 128 | 110.7 s | 5968 MiB |
 | 05 macro, photosites (`macro`) | 1440×2560 | 128 | 94.9 s | 6016 MiB |
-| 06 film, 180 frames at 30 fps | 1080×1920 | 48 | 5,234 s (87.2 min) | undefined MiB |
+| 06 film, 180 frames at 30 fps | 1080×1920 | 48 | 5,234 s (87.2 min) | 4617 MiB |
 
 Film frames averaged 29.0 s (13.9–57.0 s) with a 0.4-frame shutter. Encoding with x264 slow, CRF 14, took 5.9 s.
 
