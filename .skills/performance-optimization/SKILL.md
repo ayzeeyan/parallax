@@ -3,7 +3,7 @@ name: performance-optimization
 description: Benchmark devices, sampling costs and working set before a long render.
 ---
 
-Prism timings and planning figures are in reports/PHASE-00D-REPORT.md. The remaining notes concern Cycles.
+Prism timings, workloads and the flicker score are in reports/PHASE-00E-REPORT.md. Judge a sampling change by flicker against a 96-sample render at equal time, and check mean colour for bias. The remaining notes concern Cycles.
 
 Read docs/ENVIRONMENT.md and record current driver, free memory, power conditions if known and Blender build. Avoid competing render or encode jobs.
 

@@ -11,12 +11,15 @@ scene's own view transform. Cycles still renders the same builder for reference.
 
 ```powershell
 python studio.py render <id> --engine prism --profile preview --frames 1-60 --resume   # look and timing
-python studio.py render <id> --engine prism --profile cinema --resume                  # everyday final, 8 samples
+python studio.py render <id> --engine prism --profile cinema --resume                  # everyday final, 12 samples
 python studio.py render <id> --engine prism --profile swift --resume                   # fastest final, 900x1600, export with --hd spline36
 python studio.py render <id> --engine prism --profile hero --frame 150                 # stills, 24 samples
 python studio.py inspect <id> --engine prism --profile cinema --safe
 python studio.py export <id> --engine prism --profile cinema --delivery
 ```
+
+Add `--workload eco` while the laptop is in use, or `performance` when it is idle. The default is `balanced`. Pixels are
+identical, so it can change between resumes. `python studio.py pause` holds a render after its current frame.
 
 The first run compiles the renderer (Rust, about 40 s). Scene changes re-export. Shader or sampling changes reuse
 the bundle. Bundles live in `renders/<id>/bundles/`, are safe to delete, and only the latest three are kept.
@@ -62,6 +65,8 @@ See `projects/optical/scene.py` for all of them in use.
 - Detail finer than a pixel becomes roughness, so grain never shimmers. Expect less visible texture than Cycles.
 - Never run two GPU renders at once. Sharing the GPU between two APIs once reset the driver. The host resumes
   automatically after a reset, up to twice.
+- Flicker is sampling noise that the denoiser redraws each frame. Score changes with `tools/phase00e/review.py`.
+- The noise pattern is fixed for the whole film on purpose. Changing it per frame makes held shots boil.
 - Edit `studio/prism/src/trace.wgsl` without recompiling. It is loaded at run time and is part of the frame key.
 
 ## Limits

@@ -76,6 +76,7 @@ python studio.py validate 000
 python studio.py inspect 000 --safe
 python studio.py export 000
 python studio.py render optical --engine prism --profile cinema --resume
+python studio.py render optical --engine prism --profile swift --workload eco --resume
 python studio.py benchmark
 python -m unittest discover -s tests -v
 ```
