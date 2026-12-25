@@ -2,6 +2,8 @@ import json
 import os
 import runpy
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -79,6 +81,31 @@ class PrismIdentityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.job(*bad)
 
+    def test_workload_paces_without_changing_identity(self):
+        job = self.job("--profile", "swift")
+        plans = {name: prism.options(job, name) for name in ("performance", "balanced", "eco")}
+        self.assertEqual(len({p["shader"] for p in plans.values()}), 1)
+        rests = [plans[n]["workload"]["rest"] for n in ("performance", "balanced", "eco")]
+        self.assertEqual(rests, sorted(rests))
+        self.assertNotIn("workload", job)
+        self.assertEqual(self.job("--profile", "swift", "--workload", "eco")["key"], job["key"])
+
+    def test_phase_0d_control_uses_the_frozen_shader(self):
+        control = self.job("--profile", "swift-0d")
+        self.assertEqual(prism.options(control)["shader"], str(prism.CLASSIC))
+        self.assertEqual(control["samples"], 6)
+        opts = parser().parse_args(["render", "000", "--profile", "swift-0d", "--device", "cpu"])
+        with self.assertRaisesRegex(ValueError, "require --engine prism"):
+            core.settings(opts)
+
+    def test_only_one_render_at_a_time(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(prism, "LOCK", Path(tmp) / "x.lock"):
+            with prism.sole_use():
+                with self.assertRaisesRegex(ValueError, "Another Prism render"), prism.sole_use():
+                    pass
+            with prism.sole_use():
+                pass
+
     def test_cycles_jobs_do_not_depend_on_prism(self):
         opts = parser().parse_args(["render", "000", "--device", "cpu"])
         with (
@@ -141,6 +168,27 @@ class PrismLiveTests(unittest.TestCase):
         a, b = self.pixels(job, 3), self.pixels(cycles, 3)
         self.assertLess(np.abs(a.mean((0, 1)) - b.mean((0, 1))).max(), 4)
         self.assertLess(np.abs(a - b).mean(), 5)
+
+    def test_frames_do_not_depend_on_order_or_workload(self):
+        job = self.job("--engine", "prism", "--samples", "4")
+        core.render(job, range(2, 5))
+        run = [self.pixels(job, n) for n in range(2, 5)]
+        # Alone, out of sequence and paced in bands, frame 3 must be the frame the run produced.
+        core.render(job, [3], workload="eco")
+        self.assertLess(np.abs(self.pixels(job, 3) - run[1]).max(), 1.01)
+        self.assertGreater(np.abs(run[2] - run[1]).mean(), 0.1)
+
+    def test_pause_holds_and_releases(self):
+        job = self.job("--engine", "prism", "--samples", "2")
+        flag = self.root / "hold"
+        flag.touch()
+        with patch.object(prism, "PAUSE", flag):
+            timer = threading.Timer(4, flag.unlink)
+            timer.start()
+            started = time.perf_counter()
+            core.render(job, [1])
+            self.assertGreater(time.perf_counter() - started, 3.5)
+            timer.join()
 
     def test_unsupported_light_fails_clearly(self):
         text = SCENE.replace('"Key", "AREA"', '"Key", "POINT"').replace("lamp.size, lamp.energy = 4, 900", "lamp.energy = 900")

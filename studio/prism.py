@@ -4,6 +4,7 @@ Blender evaluates a production once into a bundle. The renderer in studio/prism 
 any frames, sizes and sample counts from it. core.render owns stamps, resume and timing.
 """
 
+import contextlib
 import hashlib
 import json
 import os
@@ -17,12 +18,15 @@ from studio import core
 CRATE = core.ROOT / "studio/prism"
 EXPORTER = core.ROOT / "studio/prism_export.py"
 SHADER = CRATE / "src/trace.wgsl"
+CLASSIC = CRATE / "reference/trace-0d.wgsl"
+LOCK = core.ROOT / ".cache/prism.lock"
+PAUSE = core.ROOT / ".cache/prism.pause"
 KEEP = 3  # recent bundles per project, each roughly 150 MB for the optical assembly
 SOURCES = [EXPORTER, core.ROOT / "studio/prism.py", CRATE / "Cargo.toml", CRATE / "Cargo.lock"]
 
 
 def sources():
-    return [*SOURCES, *sorted((CRATE / "src").glob("*"))]
+    return [*SOURCES, CLASSIC, *sorted((CRATE / "src").glob("*"))]
 
 
 def binary():
@@ -90,10 +94,41 @@ def command(plan):
     return [str(binary()), str(plan)]
 
 
-def options():
-    """Plan values that locate machine-specific pieces."""
+def options(job=(), workload="performance"):
+    """Plan values that locate machine-specific pieces or pace the work. None of them change a pixel."""
     shared = Path(core.executable("blender")).parent / "blender.shared"
-    return dict(shader=str(SHADER), oidn=str(shared))
+    pace = dict(core.read(core.ROOT / "config/workloads.json")[workload], pause=str(PAUSE))
+    return dict(shader=str(CLASSIC if "classic" in job else SHADER), oidn=str(shared), workload=pace)
+
+
+@contextlib.contextmanager
+def sole_use():
+    """One Prism render at a time. The system releases the lock even if this process dies."""
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    with LOCK.open("a+b") as f:
+        f.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise ValueError("Another Prism render is running. Wait for it, or stop it first.") from None
+        yield
+
+
+def pause(hold):
+    if hold:
+        PAUSE.parent.mkdir(parents=True, exist_ok=True)
+        PAUSE.touch()
+        print("Prism will hold after the current frame, and new renders will wait. Continue with: python studio.py unpause")
+    else:
+        PAUSE.unlink(missing_ok=True)
+        print("Prism may continue.")
 
 
 def environment():

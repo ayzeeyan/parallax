@@ -6,7 +6,7 @@ struct Globals {
   cam1: array<vec4f, 5>,    // the same at shutter close
   width: u32, height: u32, sample: u32, samples: u32,
   seed: u32, lights: u32, beams: u32, max_glass: u32,
-  max_bounces: u32, clamp_indirect: f32, time: f32, pad: f32,
+  max_bounces: u32, clamp_indirect: f32, time: f32, first_row: u32,
 };
 struct Object { first_index: u32, first_vertex: u32, material: u32, kind: u32 };
 struct Light { center: vec4f, u: vec4f, v: vec4f, radiance: vec4f, normal: vec4f };
@@ -42,6 +42,7 @@ const DIFFUSE_BIT = 1u; const GLOSSY_BIT = 2u; const TRANSMIT_BIT = 4u;
 
 // ------------------------------------------------------------ sampling
 var<private> pixel_key: u32;
+var<private> pixel_order: u32;
 
 fn hash(v: u32) -> u32 {
   var x = v;
@@ -54,17 +55,21 @@ fn owen(v: u32, seed: u32) -> u32 {  // Laine-Karras scramble of a reversed inte
   x ^= x * 0x6c50b47cu; x ^= x * 0xb82f1e52u; x ^= x * 0xc7afe638u; x ^= x * 0x8d22f6e6u;
   return x;
 }
-/// Owen-scrambled (0,2)-sequence point for one decision along the path.
+fn weave(v: u32) -> u32 {  // leaves a gap after each of the low 16 bits
+  var x = v & 0xffffu;
+  x = (x | (x << 8u)) & 0x00ff00ffu; x = (x | (x << 4u)) & 0x0f0f0f0fu;
+  x = (x | (x << 2u)) & 0x33333333u; return (x | (x << 1u)) & 0x55555555u;
+}
+/// Owen-scrambled (0,2)-sequence point for one decision along the path. All pixels share one sequence in
+/// Z order, so neighbours complement each other and the denoiser is left with less low-frequency mottling.
 fn rnd(dim: u32) -> vec2f {
-  let key = hash(pixel_key + dim * 0x9e3779b9u);
-  let index = reverseBits(owen(reverseBits(g.sample), key));
-  var y = 0u; var c = 0x80000000u; var i = index;
-  for (var k = 0; k < 8 && i != 0u; k++) {
-    if ((i & 1u) != 0u) { y ^= c; }
-    c ^= c >> 1u; i >>= 1u;
-  }
+  let key = hash(hash(g.seed) + dim * 0x9e3779b9u);
+  let index = reverseBits(owen(reverseBits(pixel_order + g.sample), key));
+  var y = index;  // Sobol's second dimension, as a bitwise binomial transform
+  y ^= (y >> 1u) & 0x55555555u; y ^= (y >> 2u) & 0x33333333u; y ^= (y >> 4u) & 0x0f0f0f0fu;
+  y ^= (y >> 8u) & 0x00ff00ffu; y ^= y >> 16u;
   let sx = reverseBits(owen(index, hash(key ^ 0x51633e2du)));
-  let sy = reverseBits(owen(reverseBits(y), hash(key ^ 0x68bc21ebu)));
+  let sy = reverseBits(owen(y, hash(key ^ 0x68bc21ebu)));
   return vec2f(f32(sx >> 8u), f32(sy >> 8u)) / 16777216.0;
 }
 fn disk(u: vec2f) -> vec2f {
@@ -82,26 +87,39 @@ fn lattice(p: vec3i) -> vec3f {
   let h = hash(u32(p.x) * 73856093u ^ u32(p.y) * 19349663u ^ u32(p.z) * 83492791u);
   return vec3f(vec3u(h, h >> 10u, h >> 20u) & vec3u(1023u)) / 511.5 - 1.0;
 }
-/// Gradient noise value and analytic gradient, value near -0.7..0.7.
+fn corner(h: u32) -> vec3f {
+  let v = hash(h);
+  return vec3f(vec3u(v, v >> 10u, v >> 20u) & vec3u(1023u)) / 511.5 - 1.0;
+}
+/// Gradient noise value and analytic gradient, value near -0.7..0.7. Written out because arrays spill.
 fn gnoise(p: vec3f) -> vec4f {
-  let i = vec3i(floor(p)); let f = fract(p);
+  let i = vec3i(floor(p)); let f = fract(p); let e = f - 1.0;
   let u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
   let du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
-  var g8: array<vec3f, 8>; var v8: array<f32, 8>;
-  for (var k = 0; k < 8; k++) {
-    let o = vec3i(k & 1, (k >> 1u) & 1, k >> 2u);
-    g8[k] = lattice(i + o); v8[k] = dot(g8[k], f - vec3f(o));
-  }
-  let x0 = mix(vec4f(g8[0], v8[0]), vec4f(g8[1], v8[1]), u.x);
-  let x1 = mix(vec4f(g8[2], v8[2]), vec4f(g8[3], v8[3]), u.x);
-  let x2 = mix(vec4f(g8[4], v8[4]), vec4f(g8[5], v8[5]), u.x);
-  let x3 = mix(vec4f(g8[6], v8[6]), vec4f(g8[7], v8[7]), u.x);
-  let y0 = mix(x0, x1, u.y); let y1 = mix(x2, x3, u.y);
-  let m = mix(y0, y1, u.z);
-  let dx = mix(mix(v8[1] - v8[0], v8[3] - v8[2], u.y), mix(v8[5] - v8[4], v8[7] - v8[6], u.y), u.z);
-  let dy = mix(x1.w - x0.w, x3.w - x2.w, u.z);
-  let dz = y1.w - y0.w;
-  return vec4f(m.xyz + du * vec3f(dx, dy, dz), m.w);
+  let lo = vec3u(i) * vec3u(73856093u, 19349663u, 83492791u);
+  let hi = vec3u(i + 1) * vec3u(73856093u, 19349663u, 83492791u);
+  let g0 = corner(lo.x ^ lo.y ^ lo.z); let g1 = corner(hi.x ^ lo.y ^ lo.z);
+  let g2 = corner(lo.x ^ hi.y ^ lo.z); let g3 = corner(hi.x ^ hi.y ^ lo.z);
+  let g4 = corner(lo.x ^ lo.y ^ hi.z); let g5 = corner(hi.x ^ lo.y ^ hi.z);
+  let g6 = corner(lo.x ^ hi.y ^ hi.z); let g7 = corner(hi.x ^ hi.y ^ hi.z);
+  let near = vec4f(dot(g0, f), dot(g2, vec3f(f.x, e.y, f.z)), dot(g4, vec3f(f.x, f.y, e.z)), dot(g6, vec3f(f.x, e.y, e.z)));
+  let far = vec4f(dot(g1, vec3f(e.x, f.y, f.z)), dot(g3, vec3f(e.x, e.y, f.z)), dot(g5, vec3f(e.x, f.y, e.z)), dot(g7, e));
+  let along = mix(near, far, u.x); let rise = far - near;
+  let y0 = mix(along.x, along.y, u.y); let y1 = mix(along.z, along.w, u.y);
+  let slope = vec3f(mix(mix(rise.x, rise.y, u.y), mix(rise.z, rise.w, u.y), u.z), mix(along.y - along.x, along.w - along.z, u.z), y1 - y0);
+  let gradient = mix(mix(mix(g0, g1, u.x), mix(g2, g3, u.x), u.y), mix(mix(g4, g5, u.x), mix(g6, g7, u.x), u.y), u.z);
+  return vec4f(gradient + du * slope, mix(y0, y1, u.z));
+}
+/// The first gradient component of gnoise on the plane z = 0, where only four corners count.
+fn ripple(x: f32, y: f32) -> f32 {
+  let i = vec2i(floor(vec2f(x, y))); let f = fract(vec2f(x, y));
+  let u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  let du = 30.0 * f.x * f.x * (f.x * (f.x - 2.0) + 1.0);
+  let a = lattice(vec3i(i, 0)); let b = lattice(vec3i(i + vec2i(1, 0), 0));
+  let c = lattice(vec3i(i + vec2i(0, 1), 0)); let d = lattice(vec3i(i + vec2i(1, 1), 0));
+  let va = dot(a.xy, f); let vb = dot(b.xy, f - vec2f(1.0, 0.0));
+  let vc = dot(c.xy, f - vec2f(0.0, 1.0)); let vd = dot(d.xy, f - 1.0);
+  return mix(mix(a.x, b.x, u.x), mix(c.x, d.x, u.x), u.y) + du * mix(vb - va, vd - vc, u.y);
 }
 
 // ------------------------------------------------------------ rays and surfaces
@@ -228,28 +246,62 @@ fn look_at_lights(o: vec3f, d: vec3f, tmax: f32, bit: u32) -> Glow {
   return r;
 }
 
-/// Diffuse light: one point per light, then one shadow ray for a contribution-weighted pick.
-fn sample_lights(p: vec3f, n: vec3f, ng: vec3f, dim: u32) -> vec3f {
-  var total = 0.0; var chosen = vec3f(0.0); var weight = 0.0; var way = vec3f(0.0); var reach = 0.0;
-  var pick = rnd(dim).x;
+/// The glossy lobe of a surface, as light sampling needs it.
+struct Gloss { frame: mat3x3f, v: vec3f, a: vec2f, f0: vec3f };
+
+/// Every way light can reach a surface competes for one shadow ray, weighted by contribution.
+struct Reservoir { total: f32, weight: f32, pick: f32, reach: f32, way: vec3f, value: vec3f, veiled: vec3f };
+
+/// `veiled` is what counts when the light turns out to be seen through glass.
+fn offer(r: ptr<function, Reservoir>, value: vec3f, veiled: vec3f, way: vec3f, reach: f32) {
+  let w = max(value.x, max(value.y, value.z));
+  if (w <= 0.0) { return; }
+  (*r).total += w;
+  if ((*r).pick * (*r).total < w) {
+    (*r).pick = (*r).pick * (*r).total / w;
+    (*r).value = value; (*r).veiled = veiled; (*r).weight = w; (*r).way = way; (*r).reach = reach;
+  } else { (*r).pick = ((*r).pick * (*r).total - w) / max((*r).total - w, 1e-9); }
+}
+
+/// One point per light for the diffuse and glossy lobes. The glossy part shares its work with glint()
+/// through multiple importance sampling.
+fn sample_lights(r: ptr<function, Reservoir>, p: vec3f, n: vec3f, ng: vec3f, seedling: vec2f, under: vec3f, s: Gloss, gain: f32) {
+  let lv = lambda(s.v, s.a);
   for (var i = 0u; i < g.lights; i++) {
+    let bits = u32(lights[i].u.w);
+    if ((bits & (DIFFUSE_BIT | GLOSSY_BIT)) == 0u) { continue; }
     let l = lights[i];
-    if ((u32(l.u.w) & DIFFUSE_BIT) == 0u) { continue; }
-    let u = rnd(dim + 1u + i);
+    // One well-spread point per surface, shifted along a golden sequence for each light.
+    let u = fract(seedling + f32(i) * vec2f(0.7548777, 0.5698403));
     let uv = select(u * 2.0 - 1.0, disk(u), l.center.w > 0.5);
     let q = l.center.xyz + l.u.xyz * uv.x + l.v.xyz * uv.y - p;
     let d2 = dot(q, q); let d = q / sqrt(d2);
     let c = dot(n, d); let e = -dot(d, l.normal.xyz);
     if (c <= 0.0 || e <= 0.0 || dot(ng, d) <= 0.0) { continue; }
-    let value = emitted(l, uv) * c * e * l.v.w / (d2 * PI);
-    let w = max(value.x, max(value.y, value.z));
-    if (w <= 0.0) { continue; }
-    total += w;
-    if (pick * total < w) { chosen = value; weight = w; way = d; reach = sqrt(d2); pick = pick * total / w; }
-    else { pick = (pick * total - w) / max(total - w, 1e-9); }
+    let glow = emitted(l, uv) * e * l.v.w / d2;  // radiance over the density of this point
+    var value = vec3f(0.0); var veiled = vec3f(0.0);
+    if ((bits & DIFFUSE_BIT) != 0u) { value = under * glow * c / PI; veiled = value; }
+    let to = d * s.frame;
+    if ((bits & GLOSSY_BIT) != 0u && to.z > 0.0) {
+      let h = normalize(s.v + to);
+      let q3 = vec3f(h.xy / s.a, h.z); let k = dot(q3, q3);
+      let peak = 1.0 / (PI * s.a.x * s.a.y * k * k * 4.0 * s.v.z);
+      let ratio = peak / (1.0 + lv) * e * l.v.w / d2;  // lobe density over light density
+      let part = schlick(s.f0, dot(s.v, h)) * peak / (1.0 + lv + lambda(to, s.a)) * glow * gain / (1.0 + ratio);
+      value += part; veiled += part / (1.0 + ratio * f32(g.lights));
+    }
+    offer(r, value, veiled, d, sqrt(d2));
   }
-  if (weight <= 0.0) { return vec3f(0.0); }
-  return chosen * (total / weight) * visibility(nudge(p, ng, way), way, reach * 0.9999).rgb;
+}
+
+/// Trace the shadow ray for the winner. `scale` is the weight the result will carry on screen.
+fn settle(r: Reservoir, p: vec3f, ng: vec3f, scale: f32, u: f32) -> vec3f {
+  if (r.weight <= 0.0) { return vec3f(0.0); }
+  // Faint light rarely earns a shadow ray. The survivors make up for the rest.
+  let odds = clamp(r.total * scale / 0.03, 0.1, 1.0);
+  if (u > odds) { return vec3f(0.0); }
+  let seen = visibility(nudge(p, ng, r.way), r.way, r.reach * 0.9999);
+  return select(r.veiled, r.value, seen.w > 0.0) * (r.total / (r.weight * odds)) * seen.rgb;
 }
 
 // ------------------------------------------------------------ microfacets
@@ -300,7 +352,8 @@ fn detail(h: Hit, m: Material, n0: vec3f, footprint: f32, near: bool) -> Look {
   var s = Look(m.base, n0, m.roughness);
   if (m.vary > 0.0 && near) {
     var a = 0.0; var amp = 0.5; var p = h.local * m.vary_scale;
-    for (var k = 0; k < 4; k++) { a += amp * gnoise(p).w; p = p * 2.0 + 7.1; amp *= 0.5; }
+    var f = m.vary_scale;
+    for (var k = 0; k < 4 && footprint * f < 0.7; k++) { a += amp * gnoise(p).w; p = p * 2.0 + 7.1; amp *= 0.5; f *= 2.0; }
     s.rough = clamp(m.roughness + m.vary * a, 0.02, 1.0);
   }
   if (m.bump <= 0.0) { return s; }
@@ -314,7 +367,7 @@ fn detail(h: Hit, m: Material, n0: vec3f, footprint: f32, near: bool) -> Look {
     let keep = 1.0 - smoothstep(0.25, 0.9, footprint * f * finest);
     if (keep > 0.0 && near) {
       if (turned) {
-        let w = gnoise(vec3f(radius * f, 3.7 * f32(k), 0.0)).x;
+        let w = ripple(radius * f, 3.7 * f32(k));
         slope += keep * amp * f * w * vec3f(h.local.xy / radius, 0.0);
       } else { slope += keep * amp * f * along * gnoise(h.local * along * f + f32(k) * 5.3).xyz; }
     }
@@ -329,27 +382,24 @@ fn detail(h: Hit, m: Material, n0: vec3f, footprint: f32, near: bool) -> Look {
   return s;
 }
 
-/// Light reflected by one glossy lobe, sampled separately from the continuing path.
-fn glint(p: vec3f, ng: vec3f, f: mat3x3f, v: vec3f, a: vec2f, f0: vec3f, u: vec2f) -> vec3f {
-  let h = half_vector(v, a, u);
-  let l = reflect(-v, h);
-  if (l.z <= 0.0) { return vec3f(0.0); }
-  let d = f * l;
-  if (dot(d, ng) <= 0.0) { return vec3f(0.0); }
+/// Offers the light found by one glossy lobe, sampled separately from the continuing path.
+fn glint(r: ptr<function, Reservoir>, p: vec3f, ng: vec3f, s: Gloss, gain: f32, u: vec2f, shared_: bool) {
+  let h = half_vector(s.v, s.a, u);
+  let l = reflect(-s.v, h);
+  if (l.z <= 0.0) { return; }
+  let d = s.frame * l;
+  if (dot(d, ng) <= 0.0) { return; }
   let glow = look_at_lights(p, d, 1e9, GLOSSY_BIT);
-  if (max(glow.value.x, max(glow.value.y, glow.value.z)) <= 1e-4) { return vec3f(0.0); }
-  let lv = lambda(v, a);
-  let shape = (1.0 + lv) / (1.0 + lv + lambda(l, a));
-  let view = visibility(nudge(p, ng, d), d, glow.t * 0.9999);
-  var seen = view.rgb;
-  if (view.w == 0.0 && view.x > 0.0) {
-    // A straight tinted ray through glass is plausible for broad lobes only. Weight it like a light sample.
-    let q = vec3f(h.xy / a, h.z); let k = dot(q, q);
-    let lobe = 1.0 / (PI * a.x * a.y * k * k * (1.0 + lv) * 4.0 * v.z);
-    let ratio = lobe / max(glow.density / f32(g.lights), 1e-9);
-    seen /= 1.0 + ratio;
-  }
-  return schlick(f0, dot(v, h)) * shape * glow.value * seen;
+  if (max(glow.value.x, max(glow.value.y, glow.value.z)) <= 1e-4) { return; }
+  let lv = lambda(s.v, s.a);
+  let shape = (1.0 + lv) / (1.0 + lv + lambda(l, s.a));
+  let q = vec3f(h.xy / s.a, h.z); let k = dot(q, q);
+  let lobe = 1.0 / (PI * s.a.x * s.a.y * k * k * (1.0 + lv) * 4.0 * s.v.z);
+  let ratio = lobe / max(glow.density, 1e-9);
+  var value = gain * schlick(s.f0, dot(s.v, h)) * shape * glow.value;
+  if (shared_) { value *= ratio / (1.0 + ratio); }
+  // A straight tinted ray through glass is plausible for broad lobes only. Weight it like a light sample.
+  offer(r, value, value / (1.0 + ratio * f32(g.lights)), d, glow.t);
 }
 
 fn picture(m: Material, h: Hit) -> vec3f {
@@ -411,9 +461,11 @@ fn follow(o0: vec3f, d0: vec3f, spread: f32) -> Path {
       let c = saturate(-dot(d, mn));
       var ior = m.ior; var spectral = vec3f(1.0);
       if (m.dispersion > 0.0) {  // sample one of three wavelengths, once per path
-        let w = min(u32(rnd(3u).x * 3.0), 2u);
-        ior += m.dispersion * vec3f(-0.5, 0.0, 0.62)[w];
-        if (glass == 1u) { spectral = vec3f(0.0); spectral[w] = 3.0; }
+        let w = (g.sample + pixel_key) % 3u;  // every third sample, so colour stays balanced
+        // Part of each sample stays neutral and the rest bends further to match, so colours separate by the
+        // same distance with half the colour noise.
+        ior += m.dispersion / 0.7 * vec3f(-0.5, 0.0, 0.62)[w];
+        if (glass == 1u) { spectral = vec3f(0.3); spectral[w] = 2.4; }
       }
       let n0 = select(ior, 1.0, h.front); let n1 = select(1.0, ior, h.front);
       let r = reflectance(c, n0, n1, m.film, m.film_ior);
@@ -424,7 +476,7 @@ fn follow(o0: vec3f, d0: vec3f, spread: f32) -> Path {
         let glow = look_at_lights(h.p, mirror, 1e9, GLOSSY_BIT);
         if (max(glow.value.x, max(glow.value.y, glow.value.z)) > 1e-3) {
           let lit = through * r * glow.value;
-          if (max(lit.x, max(lit.y, lit.z)) > 2e-3) {
+          if (max(lit.x, max(lit.y, lit.z)) > 6e-3) {
             let seen = clear(nudge(h.p, ng, mirror), mirror, glow.t * 0.9999);
             out.color += cap(lit * seen, select(g.clamp_indirect, 0.0, glass == 1u && bounce == 0u));
           }
@@ -470,21 +522,27 @@ fn follow(o0: vec3f, d0: vec3f, spread: f32) -> Path {
       let fv = schlick(f0, v.z) * (1.0 - 0.5 * look.rough * pow(1.0 - v.z, 2.0));
       let under = look.base * (1.0 - m.metallic) * (1.0 - fv);
       let fc = m.coat * (0.04 + 0.96 * pow(1.0 - v.z, 5.0));
-      let base_weight = through * (1.0 - fc);
       if (!guided) {
         let e = emission / (1.0 + emission);
         out.albedo += tinted * saturate(look.base * (1.0 - m.metallic) + fv + e);
         if (glass == 0u) { out.normal = n; }
         guided = true;
       }
-      // Direct light, lobe by lobe.
-      var lit = vec3f(0.0);
-      if (max(under.x, max(under.y, under.z)) * max(through.x, max(through.y, through.z)) > 2e-3) { lit += under * sample_lights(h.p, n, ng, dim); }
-      let spread_a = select(a, max(a, vec2f(0.09)), soft);
-      lit += glint(h.p, ng, f, v, spread_a, f0, rnd(dim + 7u));
-      lit *= base_weight;
+      // Direct light from every lobe, resolved by a single shadow ray.
       let coat_a = vec2f(max(m.coat_roughness * m.coat_roughness, 1e-3));
-      if (m.coat > 0.0) { lit += through * m.coat * glint(h.p, ng, f, v, coat_a, vec3f(0.04), rnd(dim + 8u)); }
+      let strong = max(through.x, max(through.y, through.z));
+      var lit = vec3f(0.0);
+      if (strong > 2e-3) {
+        let spin = rnd(dim); var r: Reservoir; r.pick = spin.x;
+        let wide = select(a, max(a, vec2f(0.09)), soft);
+        let broad = min(wide.x, wide.y) > 0.004;  // sharper lobes find the lights on their own
+        glint(&r, h.p, ng, Gloss(f, v, wide, f0), 1.0 - fc, rnd(dim + 7u), broad);
+        if (m.coat > 0.0) { glint(&r, h.p, ng, Gloss(f, v, coat_a, vec3f(0.04)), m.coat, rnd(dim + 8u), false); }
+        if (broad || max(under.x, max(under.y, under.z)) > 0.0) {
+          sample_lights(&r, h.p, n, ng, rnd(dim + 1u), under * (1.0 - fc), Gloss(f, v, wide, select(vec3f(0.0), f0, broad)), 1.0 - fc);
+        }
+        lit = through * settle(r, h.p, ng, strong, spin.y);
+      }
       out.color += cap(lit, select(g.clamp_indirect, 0.0, bounce == 0u && glass == 0u));
 
       bounce++;
@@ -530,10 +588,12 @@ fn tent(u: f32) -> f32 {  // close to a Blackman-Harris reconstruction filter 1.
 }
 
 @compute @workgroup_size(8, 8)
-fn main(@builtin(global_invocation_id) id: vec3u) {
+fn main(@builtin(global_invocation_id) at_: vec3u) {
+  let id = vec2u(at_.x, at_.y + g.first_row);  // a frame may arrive in several horizontal bands
   if (id.x >= g.width || id.y >= g.height) { return; }
   let index = id.y * g.width + id.x;
   pixel_key = hash(index ^ hash(g.seed));
+  pixel_order = (weave(id.x) | (weave(id.y) << 1u)) * (2u << firstLeadingBit(max(g.samples, 2u) - 1u));
   let j = rnd(0u); let lens = disk(rnd(1u));
   let time = saturate(g.time + (rnd(2u).x - 0.5) / f32(g.samples));
   var c: array<vec4f, 5>;

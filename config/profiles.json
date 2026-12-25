@@ -9,6 +9,8 @@
   "premium":    {"size":[1080,1920], "samples":20, "denoise":true, "blur":true, "prefilter":"FAST"},
   "reference":  {"size":[1080,1920], "samples":48, "denoise":true, "blur":true},
   "swift":      {"size":[900,1600],  "samples":6,  "denoise":true, "blur":true, "prefilter":"FAST"},
-  "cinema":     {"size":[1080,1920], "samples":8,  "denoise":true, "blur":true, "prefilter":"FAST"},
-  "hero":       {"size":[1080,1920], "samples":24, "denoise":true, "blur":true, "prefilter":"ACCURATE"}
+  "cinema":     {"size":[1080,1920], "samples":12, "denoise":true, "blur":true, "prefilter":"FAST"},
+  "hero":       {"size":[1080,1920], "samples":24, "denoise":true, "blur":true, "prefilter":"ACCURATE"},
+  "swift-0d":   {"size":[900,1600],  "samples":6,  "denoise":true, "blur":true, "prefilter":"FAST", "classic":true},
+  "cinema-0d":  {"size":[1080,1920], "samples":8,  "denoise":true, "blur":true, "prefilter":"FAST", "classic":true}
 }

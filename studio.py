@@ -25,6 +25,8 @@ def parser():
     commands.add_parser("doctor", help="show tool versions and enumerate Cycles devices")
     commands.add_parser("list", help="discover productions and variants")
     commands.add_parser("benchmark", help="time three preview frames on CPU, oneAPI and EEVEE")
+    commands.add_parser("pause", help="hold a running Prism render after its current frame")
+    commands.add_parser("unpause", help="let a paused Prism render continue")
     for action, help_text in [
         ("build", "save an editable scene without rendering"),
         ("render", "render lossless PNGs"),
@@ -68,6 +70,12 @@ def parser():
                 help="measure this many missing frames, 0 for history only",
             )
         if action == "render":
+            cmd.add_argument(
+                "--workload",
+                choices=list(read(ROOT / "config/workloads.json")),
+                default="balanced",
+                help="Prism only, how hard to push the machine. Pixels are the same for all",
+            )
             cmd.add_argument(
                 "--resume", action="store_true", help="verify and reuse matching frames"
             )
@@ -154,6 +162,10 @@ def main(argv=None):
         for key, (_, data) in projects().items():
             print(key, data["title"], ", ".join(data.get("variants", ["reserved"])))
         return
+    if args.command in ("pause", "unpause"):
+        from studio import prism
+
+        return prism.pause(args.command == "pause")
     if args.command == "benchmark":
         return benchmark()
     job = settings(args)
@@ -161,7 +173,7 @@ def main(argv=None):
     if args.command == "build":
         return render(job, frames, save=True, build_only=True)
     if args.command == "render":
-        return render(job, frames, args.resume, args.save)
+        return render(job, frames, args.resume, args.save, workload=args.workload)
     if args.command == "estimate":
         from studio.estimate import estimate
 

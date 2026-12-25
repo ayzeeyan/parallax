@@ -1,0 +1,5 @@
+{
+  "performance": {"bands":1, "rest":0.0, "threads":0, "priority":"normal"},
+  "balanced":    {"bands":3, "rest":0.2, "threads":4, "priority":"below", "reserve_mb":1500},
+  "eco":         {"bands":8, "rest":1.0, "threads":2, "priority":"low",   "reserve_mb":2000}
+}

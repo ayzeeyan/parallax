@@ -141,6 +141,8 @@ def settings(args):
         if args.noise_threshold is not None or args.min_samples is not None:
             raise ValueError("Adaptive sampling requires Cycles.")
         profile.setdefault("prefilter", "FAST")
+    elif profile.pop("classic", None):
+        raise ValueError("Phase 0D control profiles require --engine prism")
     if args.engine == "eevee":
         if args.device:
             raise ValueError("EEVEE manages its GPU. Omit --device.")
@@ -244,7 +246,16 @@ def pending(job, frames):
     return missing
 
 
-def render(job, frames, resume=False, save=False, build_only=False, retries=2):
+def render(job, frames, resume=False, save=False, build_only=False, retries=2, workload="performance"):
+    if job["engine"] != "PRISM":
+        return _render(job, frames, resume, save, build_only, retries, workload)
+    from studio import prism
+
+    with prism.sole_use():
+        return _render(job, frames, resume, save, build_only, retries, workload)
+
+
+def _render(job, frames, resume, save, build_only, retries, workload):
     folder = Path(job["folder"])
     folder.mkdir(parents=True, exist_ok=True)
     todo = [] if build_only else (pending(job, frames) if resume else list(frames))
@@ -261,7 +272,7 @@ def render(job, frames, resume=False, save=False, build_only=False, retries=2):
         if save:
             raise ValueError("Prism reads scenes through Blender. Save the .blend with --engine cycles.")
         prism.prepare(job)
-        write(plan, dict(job, frames=todo, **prism.options()))
+        write(plan, dict(job, frames=todo, **prism.options(job, workload)))
         args, env = prism.command(plan), prism.environment()
     else:
         write(plan, dict(job, frames=todo, save=save, first=frames[0]))
@@ -278,6 +289,8 @@ def render(job, frames, resume=False, save=False, build_only=False, retries=2):
         ]
     print(folder, flush=True)
     stats = {"frames": [], "run": run}
+    if job["engine"] == "PRISM":
+        stats["workload"] = workload
     complete = False
     log = plan.with_suffix(".log")
     with (
@@ -300,6 +313,8 @@ def render(job, frames, resume=False, save=False, build_only=False, retries=2):
                     stats["ready_s"] = time.perf_counter() - started
                 elif line.startswith("PEAK "):
                     stats["peak_bytes"] = int(line.split()[1])
+                elif line.startswith("CPU "):
+                    stats["cpu_s"] = float(line.split()[1])
                 elif line.startswith("FRAME "):
                     _, raw, seconds = line.split()
                     n = int(raw)
@@ -327,7 +342,7 @@ def render(job, frames, resume=False, save=False, build_only=False, retries=2):
                 stats["wall_s"] = time.perf_counter() - started
                 write(folder / f"stats-{run}.json", dict(stats, interrupted=True))
                 print(f"GPU process stopped after {len(stats['frames'])} frames. Resuming.", flush=True)
-                return render(job, frames, resume=True, retries=retries - 1)
+                return _render(job, frames, True, False, False, retries - 1, workload)
             if failed:
                 raise RuntimeError(f"Renderer failed (exit {proc.returncode}). See {log}")
         except BaseException:

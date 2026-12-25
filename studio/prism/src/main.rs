@@ -2,6 +2,7 @@
 //! Reads a plan written by studio/prism.py and speaks the same line protocol as the Blender worker.
 mod denoise;
 mod finish;
+mod gentle;
 
 use serde_json::Value;
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -50,6 +51,8 @@ fn main() {
     let plan_path = std::env::args().nth(1).expect("usage: prism plan.json");
     let plan: Value = serde_json::from_slice(&fs::read(&plan_path).unwrap()).unwrap();
     let clock = Instant::now();
+    let load = gentle::Workload::new(&plan["workload"]);
+    load.apply();
     let bundle = Path::new(plan["bundle"].as_str().unwrap()).to_owned();
     let folder = Path::new(plan["folder"].as_str().unwrap()).to_owned();
     let doc: Value = serde_json::from_slice(&fs::read(bundle.join("scene.json")).unwrap()).unwrap();
@@ -235,6 +238,8 @@ fn main() {
         grain: real(&look["grain"], 0.),
         vignette: real(&look["vignette"], 0.),
     };
+    // Phase 0D sampling, kept as a reference control, used one noise pattern for the whole film.
+    let classic = plan["classic"] == true;
     let clean = plan["denoise"] == true;
     let raw = plan["raw"] == true;
     let denoiser = clean.then(|| {
@@ -247,18 +252,18 @@ fn main() {
     println!("SETUP {}", clock.elapsed().as_secs_f64());
     // The CPU grades and compresses one frame while the GPU works on the next. Tracing and denoising
     // stay on one thread. Letting two APIs compete for the GPU once cost us the device mid-film.
-    let (send, receive) = mpsc::sync_channel::<(u32, Vec<f32>, f64, f64)>(1);
+    let (send, receive) = mpsc::sync_channel::<(u32, Vec<f32>, f64, f64, f64)>(1);
     let (recycle, spare) = mpsc::channel::<Vec<f32>>();
     let worker = std::thread::spawn(move || {
         let mut last = Instant::now();
-        for (n, film, traced, denoised) in receive {
+        for (n, film, traced, denoised, rested) in receive {
             let begin = Instant::now();
             if raw {
                 fs::write(folder.join(format!("{n:06}.raw")), bytemuck::cast_slice(&film)).unwrap();
             }
             finish.save(&film, w, h, n, &folder.join(format!("{n:06}.part.png")));
             let done = begin.elapsed().as_secs_f64();
-            println!("TIMING {n} trace {traced:.3} denoise {denoised:.3} finish {done:.3}");
+            println!("TIMING {n} trace {traced:.3} denoise {denoised:.3} finish {done:.3} rest {rested:.3}");
             println!("FRAME {n} {}", last.elapsed().as_secs_f64());
             std::io::stdout().flush().unwrap();
             last = Instant::now();
@@ -271,7 +276,9 @@ fn main() {
     let stride = int(&doc["frame_bytes"]);
     for n in plan["frames"].as_array().unwrap() {
         let n = int(n);
+        load.wait_for_room();
         let begin = Instant::now();
+        let mut rested = 0f64;
         let at = read_moment(&mut frames, stride, n, &mut objects, material_count, light_count);
         queue.write_buffer(&materials, 0, bytemuck::cast_slice(&at.materials));
         if light_count > 0 {
@@ -282,6 +289,7 @@ fn main() {
             let m = &at.materials[o.material * MATERIAL..];
             o.kind == 2 && at.visible[i] > 0. && m[26] > 0. && m[25] > 0.
         });
+        let seed = plan["seed"].as_u64().unwrap_or(0) as u32 ^ if classic { 0 } else { (n as u32).wrapping_mul(0x9e3779b9) };
         for s in 0..samples {
             let time = (s as f32 + 0.5) / samples as f32;
             let count = objects.len();
@@ -309,24 +317,37 @@ fn main() {
             }
             let mut g = at.cameras.clone();
             let max_glass = int(&plan["glass"]) as u32;
-            let head = [w as u32, h as u32, s, samples, plan["seed"].as_u64().unwrap_or(0) as u32, light_count as u32, beams as u32, max_glass, int(&plan["bounces"]) as u32];
+            let head = [w as u32, h as u32, s, samples, seed, light_count as u32, beams as u32, max_glass, int(&plan["bounces"]) as u32];
             g.extend(head.map(f32::from_bits));
             g.extend([real(&look["clamp"], 10.), time, 0.]);
-            queue.write_buffer(&globals, 0, bytemuck::cast_slice(&g));
-            let mut enc = device.create_command_encoder(&Default::default());
-            enc.build_acceleration_structures(&moved, [&tlas]);
-            {
-                let mut pass = enc.begin_compute_pass(&Default::default());
-                pass.set_pipeline(&pipe);
-                pass.set_bind_group(0, &bind, &[]);
-                pass.dispatch_workgroups((w as u32).div_ceil(8), (h as u32).div_ceil(8), 1);
-            }
-            if s + 1 == samples {
-                enc.copy_buffer_to_buffer(&film, 0, &readback, 0, film_bytes as u64);
-            }
-            queue.submit([enc.finish()]);
-            if s % 2 == 1 {
-                device.poll(PollType::wait_indefinitely()).unwrap(); // keep the driver queue short
+            // Short dispatches let the desktop use the GPU in between. One band per frame is the fastest.
+            let rows = h.div_ceil(8).div_ceil(load.bands);
+            for band in 0..load.bands {
+                let left = h.div_ceil(8).saturating_sub(band * rows).min(rows);
+                if left == 0 {
+                    break;
+                }
+                *g.last_mut().unwrap() = f32::from_bits((band * rows * 8) as u32);
+                queue.write_buffer(&globals, 0, bytemuck::cast_slice(&g));
+                let mut enc = device.create_command_encoder(&Default::default());
+                if band == 0 {
+                    enc.build_acceleration_structures(&moved, [&tlas]);
+                }
+                {
+                    let mut pass = enc.begin_compute_pass(&Default::default());
+                    pass.set_pipeline(&pipe);
+                    pass.set_bind_group(0, &bind, &[]);
+                    pass.dispatch_workgroups((w as u32).div_ceil(8), left as u32, 1);
+                }
+                if s + 1 == samples && band * rows + left == h.div_ceil(8) {
+                    enc.copy_buffer_to_buffer(&film, 0, &readback, 0, film_bytes as u64);
+                }
+                let sent = Instant::now();
+                queue.submit([enc.finish()]);
+                if load.rest > 0. || load.bands > 1 || s % 2 == 1 {
+                    device.poll(PollType::wait_indefinitely()).unwrap(); // keep the driver queue short
+                }
+                rested += load.breathe(sent.elapsed());
             }
         }
         readback.slice(..).map_async(MapMode::Read, |r| r.unwrap());
@@ -341,6 +362,7 @@ fn main() {
                 all[..film.len()].copy_from_slice(film);
                 traced = begin.elapsed().as_secs_f64();
                 d.run();
+                rested += load.breathe(std::time::Duration::from_secs_f64(begin.elapsed().as_secs_f64() - traced));
                 host.copy_from_slice(&all[w * h * 12..]);
             } else {
                 host.copy_from_slice(&film[..w * h * 4]);
@@ -348,12 +370,15 @@ fn main() {
             }
         }
         readback.unmap();
-        send.send((n as u32, host, traced, begin.elapsed().as_secs_f64() - traced)).unwrap();
+        send.send((n as u32, host, traced, begin.elapsed().as_secs_f64() - traced, rested)).unwrap();
     }
     drop(send);
     worker.join().expect("finishing thread failed");
     if let Some(bytes) = peak_memory() {
         println!("PEAK {bytes}");
+    }
+    if let Some(seconds) = gentle::cpu_seconds() {
+        println!("CPU {seconds:.2}");
     }
     println!("COMPLETE");
 }
