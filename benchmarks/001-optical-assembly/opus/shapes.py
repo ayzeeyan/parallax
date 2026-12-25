@@ -1,4 +1,5 @@
 """Mesh builders shared by every part. Units are millimetres."""
+
 from math import cos, pi, radians, sin
 
 import bmesh
@@ -26,8 +27,9 @@ def lathe(name, profile, mats, parent=None, sides=160, closed=True, angle=28):
         if r < 1e-6:
             rings.append([bm.verts.new((0, 0, z))])
         else:
-            rings.append([bm.verts.new((r * cos(2 * pi * i / sides), r * sin(2 * pi * i / sides), z))
-                          for i in range(sides)])
+            rings.append(
+                [bm.verts.new((r * cos(2 * pi * i / sides), r * sin(2 * pi * i / sides), z)) for i in range(sides)]
+            )
     pairs = list(zip(range(len(rings)), range(1, len(rings))))
     if closed and len(rings[0]) > 1:
         pairs.append((len(rings) - 1, 0))
@@ -55,8 +57,12 @@ def rounded(w, h, r, steps=20, cx=0, cy=0):
             a = (i + j / steps) * pi / 2
             c, s = cos(a), sin(a)
             e = 2 / 2.35
-            path.append((cx + (w / 2 - r) * x + r * (abs(c)**e) * (1 if c > 0 else -1),
-                         cy + (h / 2 - r) * y + r * (abs(s)**e) * (1 if s > 0 else -1)))
+            path.append(
+                (
+                    cx + (w / 2 - r) * x + r * (abs(c) ** e) * (1 if c > 0 else -1),
+                    cy + (h / 2 - r) * y + r * (abs(s) ** e) * (1 if s > 0 else -1),
+                )
+            )
     return path
 
 
@@ -64,14 +70,14 @@ def circle(r, sides=160, cx=0, cy=0):
     return [(cx + r * cos(2 * pi * i / sides), cy + r * sin(2 * pi * i / sides)) for i in range(sides)]
 
 
-def plate(name, outlines, z0, z1, mats, parent=None, bevel=.1, segments=4):
+def plate(name, outlines, z0, z1, mats, parent=None, bevel=0.1, segments=4):
     """Filled outline with holes, finished top and bottom with a real edge radius."""
-    curve = bpy.data.curves.new(name, 'CURVE')
-    curve.dimensions, curve.fill_mode = '2D', 'BOTH'
+    curve = bpy.data.curves.new(name, "CURVE")
+    curve.dimensions, curve.fill_mode = "2D", "BOTH"
     curve.extrude = (z1 - z0) / 2 - bevel
     curve.bevel_depth, curve.bevel_resolution, curve.offset = bevel, segments, -bevel
     for path in outlines:
-        sp = curve.splines.new('POLY')
+        sp = curve.splines.new("POLY")
         sp.points.add(len(path) - 1)
         sp.points.foreach_set("co", [c for x, y in path for c in (x, y, 0, 1)])
         sp.use_cyclic_u = True
@@ -87,6 +93,7 @@ def plate(name, outlines, z0, z1, mats, parent=None, bevel=.1, segments=4):
 def tubes(name, paths, radius, mat, parent=None, sides=8):
     """Many round wires as one mesh. Rings face each path's local direction."""
     from mathutils import Vector
+
     verts, faces = [], []
     for path in paths:
         pts = [Vector(p) for p in path]
@@ -94,7 +101,7 @@ def tubes(name, paths, radius, mat, parent=None, sides=8):
         base = len(verts)
         for i, p in enumerate(pts):
             d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
-            ref = side if side is not None else (Vector((0, 0, 1)) if abs(d.z) < .8 else Vector((1, 0, 0)))
+            ref = side if side is not None else (Vector((0, 0, 1)) if abs(d.z) < 0.8 else Vector((1, 0, 0)))
             a = (ref - d * ref.dot(d)).normalized()
             side, b = a, d.cross(a)
             verts += [p + radius * (a * cos(2 * pi * k / sides) + b * sin(2 * pi * k / sides)) for k in range(sides)]
@@ -107,7 +114,7 @@ def tubes(name, paths, radius, mat, parent=None, sides=8):
     return link(name, mesh, mat, parent, 0)
 
 
-def blocks(name, items, mats, parent=None, bevel=.03):
+def blocks(name, items, mats, parent=None, bevel=0.03):
     """Beveled boxes given as (center, size, material index) in one mesh."""
     bm = bmesh.new()
     for center, size, index in items:
@@ -117,7 +124,7 @@ def blocks(name, items, mats, parent=None, bevel=.03):
         for f in {f for v in made for f in v.link_faces}:
             f.material_index = index
     if bevel:
-        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=2, affect='EDGES', profile=.7)
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=2, affect="EDGES", profile=0.7)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()

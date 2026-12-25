@@ -5,6 +5,7 @@ Surface rows are: thickness to next vertex, index after surface, semi-aperture,
 curvature, conic, then normalized even-asphere terms r^4 to r^10 (sag in mm at the
 semi-aperture). design_lens.py produced PRESCRIPTION from a rough starting form.
 """
+
 import json
 from pathlib import Path
 
@@ -26,7 +27,7 @@ def sag(row, r):
     for i, a in enumerate(poly):
         p = 2 * i + 4
         z = z + a * u**p
-        dz = dz + a * p * u**(p - 1) / semi
+        dz = dz + a * p * u ** (p - 1) / semi
     return z, dz
 
 
@@ -59,8 +60,7 @@ def trace(rows, origin, direction):
 
 
 def pupil(rings=((0, 1), (0.5, 6), (0.95, 10))):
-    return np.array([[r * np.cos(6.28318 * i / n), r * np.sin(6.28318 * i / n)]
-                     for r, n in rings for i in range(n)])
+    return np.array([[r * np.cos(6.28318 * i / n), r * np.sin(6.28318 * i / n)] for r, n in rings for i in range(n)])
 
 
 def field(tan_x, tan_y, stop, points, start=-3.0):
