@@ -1,0 +1,18 @@
+{
+  "id": "optical-match",
+  "title": "Renderer comparison on the frozen 001-opus film",
+  "seconds": 6,
+  "fps": 30,
+  "seed": 23,
+  "variants": [
+    "match"
+  ],
+  "inputs": [
+    "benchmarks/001-optical-assembly/opus/optics.py",
+    "benchmarks/001-optical-assembly/opus/picture.py",
+    "benchmarks/001-optical-assembly/opus/prescription.json",
+    "benchmarks/001-optical-assembly/opus/scene.py",
+    "benchmarks/001-optical-assembly/opus/shading.py",
+    "benchmarks/001-optical-assembly/opus/shapes.py"
+  ]
+}
