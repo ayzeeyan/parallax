@@ -1,6 +1,6 @@
 # Your Phone Sees Everything Upside Down · narration
 
-Clean read for a voice artist or another synthesiser. 1 words, 40.0 s film. Natural, curious, unhurried. Leave the pauses to the edit.
+Clean read for a voice artist or another synthesiser. 114 words, 40.0 s film. Natural, curious, unhurried. Leave the pauses to the edit.
 
 | In (s) | File | Line |
 |---:|---|---|

@@ -34,7 +34,7 @@ The film opens on an upside-down lighthouse with no explanation, then shows that
 | 0:32 | `home` | The photo on the phone |
 | 0:34 | `eye` | The twist. The same thing is happening in the viewer's eye |
 
-Decisions: two coloured bundles instead of many, so a muted viewer can follow them. TOP and BOTTOM labels appear only when both paths are visible. Three caption phrases turn over with the picture. The script is 1 words, above the suggested 65 to 95, which is why the film runs to 40 s.
+Decisions: two coloured bundles instead of many, so a muted viewer can follow them. TOP and BOTTOM labels appear only when both paths are visible. Three caption phrases turn over with the picture. The script is 114 words, above the suggested 65 to 95, which is why the film runs to 40 s.
 
 ## Scientific verification
 
