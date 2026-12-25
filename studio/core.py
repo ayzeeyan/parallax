@@ -122,6 +122,10 @@ def settings(args):
         profile["size"] = list(map(int, args.size.lower().split("x")))
     if args.samples is not None:
         profile["samples"] = args.samples
+    for option in ("blur", "denoise"):
+        value = getattr(args, option, None)
+        if value is not None:
+            profile[option] = value
     if (
         len(profile["size"]) != 2
         or any(d < 16 or d % 2 for d in profile["size"])
@@ -132,8 +136,27 @@ def settings(args):
     if args.engine == "eevee":
         if args.device:
             raise ValueError("EEVEE manages its GPU. Omit --device.")
+        if args.denoise or args.noise_threshold is not None or args.min_samples is not None:
+            raise ValueError("Adaptive sampling and denoising require Cycles.")
         profile["denoise"] = False
+    if args.prefilter:
+        if not profile["denoise"]:
+            raise ValueError("--prefilter requires Cycles denoising")
+        profile["prefilter"] = args.prefilter.upper()
+    if not profile["denoise"]:
+        profile.pop("prefilter", None)
     inputs = [WORKER, folder / "project.json", *sorted(folder.rglob("*.py"))]
+    threshold = args.noise_threshold or 0
+    minimum = args.min_samples or 0
+    if not 0 <= threshold <= 1 or not 0 <= minimum <= profile["samples"]:
+        raise ValueError("Expected noise threshold in 0..1 and minimum in 0..samples")
+    if minimum and not threshold:
+        raise ValueError("--min-samples requires a positive --noise-threshold")
+    if threshold:
+        profile.update(noise_threshold=threshold, min_samples=minimum)
+    tuned = threshold or "prefilter" in profile
+    if tuned:
+        inputs.append(ROOT / "studio/tune.py")
     inputs.extend(ROOT / p for p in data.get("inputs", []))
     version = output([executable("blender"), "--version"]).splitlines()
     job = dict(
@@ -152,6 +175,9 @@ def settings(args):
     key = hashlib.sha256(json.dumps(job, sort_keys=True).encode()).hexdigest()[:16]
     job["key"] = key
     job["script"] = str(folder / "scene.py")
+    if tuned:
+        job["builder"] = job["script"]
+        job["script"] = str(ROOT / "studio/tune.py")
     job["folder"] = str(
         args.output.resolve() / "renders" / args.project / args.profile / variant / key
     )

@@ -2,5 +2,10 @@
   "draft":      {"size":[270,480],   "samples":2,  "denoise":true, "blur":false},
   "preview":    {"size":[540,960],   "samples":6,  "denoise":true, "blur":true},
   "production": {"size":[1080,1920], "samples":48, "denoise":true, "blur":true},
-  "master":     {"size":[2160,3840], "samples":96, "denoise":true, "blur":true}
+  "master":     {"size":[2160,3840], "samples":96, "denoise":true, "blur":true},
+  "previs":     {"size":[270,480],   "samples":2,  "denoise":true, "blur":false, "prefilter":"FAST"},
+  "fast":       {"size":[720,1280],  "samples":8,  "denoise":true, "blur":true, "prefilter":"FAST"},
+  "balanced":   {"size":[900,1600],  "samples":12, "denoise":true, "blur":true, "prefilter":"FAST"},
+  "premium":    {"size":[1080,1920], "samples":20, "denoise":true, "blur":true, "prefilter":"FAST"},
+  "reference":  {"size":[1080,1920], "samples":48, "denoise":true, "blur":true}
 }

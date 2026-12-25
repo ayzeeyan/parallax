@@ -11,7 +11,15 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from studio.core import BAD_FRAME, executable, frame_path, output, verified, write
+from studio.core import (
+    BAD_FRAME,
+    digest,
+    executable,
+    frame_path,
+    output,
+    verified,
+    write,
+)
 
 # PNG is already display-referred. Transfer conversion is separate from the AgX look.
 TO_709 = (
@@ -25,12 +33,50 @@ TO_SRGB = (
 )
 
 
-def encode_command(job, frames, dest, encoder, delivery):
+def scaling(hd):
+    if not hd:
+        return ""
+    return f"format=gbrp16le,zscale=w=1080:h=1920:filter={hd},"
+
+
+def overlay_key(path, frames, size):
+    checksum = hashlib.sha256()
+    sources = (path / f"{n:06}.png" for n in frames) if path.is_dir() else [path]
+    for source in sources:
+        with Image.open(source) as image:
+            if image.format != "PNG" or image.mode != "RGBA" or list(image.size) != size:
+                raise ValueError(f"Expected RGBA PNG {size} at {source}")
+            image.verify()
+        checksum.update(digest(source).encode())
+    return checksum.hexdigest()[:12]
+
+
+def encode_command(job, frames, dest, encoder, delivery, hd=None, overlay=None):
     options = (
         ["-crf", "14" if delivery else "17", "-preset", "slow" if delivery else "medium"]
         if encoder == "libx264"
         else ["-global_quality", "15" if delivery else "18", "-preset", "slow"]
     )
+    filters = ["-vf", scaling(hd) + TO_709]
+    if overlay:
+        # Composite straight-alpha graphics in display RGB after scaling the plate.
+        filters = ["-framerate", str(job["fps"])]
+        if overlay.is_dir():
+            filters += [
+                "-start_number",
+                str(frames[0]),
+                "-start_number_range",
+                "1",
+                "-i",
+                str(overlay / "%06d.png"),
+            ]
+        else:
+            filters += ["-f", "image2", "-pattern_type", "none", "-i", str(overlay)]
+        filters += [
+            "-filter_complex",
+            f"[0:v]{scaling(hd)}format=gbrp[plate];[1:v]format=gbrap[graphics];"
+            f"[plate][graphics]overlay=format=gbrp:alpha=straight,{TO_709}",
+        ]
     return [
         executable("ffmpeg"),
         "-hide_banner",
@@ -46,10 +92,9 @@ def encode_command(job, frames, dest, encoder, delivery):
         "1",
         "-i",
         str(Path(job["folder"]) / "%06d.png"),
+        *filters,
         "-frames:v",
         str(len(frames)),
-        "-vf",
-        TO_709,
         "-c:v",
         encoder,
         *options,
@@ -120,14 +165,14 @@ def probe(path, job, count):
     return streams[0]
 
 
-def encode(job, frames, dest, encoder, delivery):
+def encode(job, frames, dest, encoder, delivery, hd=None, overlay=None):
     dest.parent.mkdir(parents=True, exist_ok=True)
     temp = dest.with_suffix(".part.mp4")
-    args = encode_command(job, frames, temp, encoder, delivery)
+    args = encode_command(job, frames, temp, encoder, delivery, hd, overlay)
     start = time.perf_counter()
     output(args)
     elapsed = time.perf_counter() - start
-    stream = probe(temp, job, len(frames))
+    stream = probe(temp, dict(job, size=[1080, 1920]) if hd else job, len(frames))
     temp.replace(dest)
     print(f"{dest}  {elapsed:.3f}s  {len(frames) / elapsed:.2f} fps")
     return dict(
@@ -241,6 +286,13 @@ def inspect_frames(job, frames, args, report, folder):
 
 
 def process(args, job, frames):
+    hd = getattr(args, "hd", None)
+    overlay = getattr(args, "overlay", None)
+    if hd and job["size"][0] * 16 != job["size"][1] * 9:
+        raise ValueError("--hd requires a 9:16 source")
+    if hd and args.command != "export" and not args.video:
+        raise ValueError("Use --hd with export or --video")
+    size = [1080, 1920] if hd else job["size"]
     name = f"{job['profile']}-{job['variant']}-{job['key']}"
     if len(frames) != job["count"]:
         name += f"-{frames[0]:06}-{frames[-1]:06}"
@@ -249,6 +301,10 @@ def process(args, job, frames):
         kind = "video-" + args.video.stem
     if args.command == "export":
         kind = args.encoder + ("-delivery" if args.delivery else "")
+        if overlay:
+            kind += "-overlay-" + overlay_key(overlay, frames, size)
+    if hd:
+        kind += "-hd-" + hd
     root = args.output.resolve()
     folder = root / "previews" / job["id"] / name / kind
     path = root / "reports/generated" / job["id"] / name / f"{args.command}-{kind}.json"
@@ -261,10 +317,11 @@ def process(args, job, frames):
         warnings=[],
     )
     try:
-        inspect_frames(job, frames, args, report, folder)
+        review_job = dict(job, size=size) if getattr(args, "video", None) else job
+        inspect_frames(review_job, frames, args, report, folder)
         if args.command == "export" and not report["errors"]:
             dest = root / "exports" / job["id"] / f"{name}-{kind}.mp4"
-            report["encoding"] = encode(job, frames, dest, args.encoder, args.delivery)
+            report["encoding"] = encode(job, frames, dest, args.encoder, args.delivery, hd, overlay)
     except (OSError, ValueError, RuntimeError) as exc:
         report["errors"].append(str(exc))
     write(path, report)
