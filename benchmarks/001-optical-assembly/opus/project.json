@@ -1,5 +1,19 @@
 {
   "id": "001-opus",
   "benchmark": "001-optical-assembly",
-  "title": "Original optical assembly visualization"
+  "title": "Original optical assembly visualization",
+  "seconds": 6,
+  "fps": 30,
+  "seed": 23,
+  "variants": [
+    "film",
+    "eye",
+    "stack",
+    "sensor",
+    "macro",
+    "rise"
+  ],
+  "inputs": [
+    "benchmarks/001-optical-assembly/opus/prescription.json"
+  ]
 }
