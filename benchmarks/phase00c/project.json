@@ -1,0 +1,16 @@
+{
+  "id": "perf-optics",
+  "title": "Phase 0C · ray visibility experiment",
+  "seconds": 6,
+  "fps": 30,
+  "seed": 23,
+  "variants": ["film"],
+  "inputs": [
+    "benchmarks/001-optical-assembly/opus/scene.py",
+    "benchmarks/001-optical-assembly/opus/picture.py",
+    "benchmarks/001-optical-assembly/opus/shading.py",
+    "benchmarks/001-optical-assembly/opus/shapes.py",
+    "benchmarks/001-optical-assembly/opus/optics.py",
+    "benchmarks/001-optical-assembly/opus/prescription.json"
+  ]
+}
