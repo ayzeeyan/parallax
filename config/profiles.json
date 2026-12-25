@@ -1,0 +1,6 @@
+{
+  "draft":      {"size":[270,480],   "samples":2,  "denoise":true, "blur":false},
+  "preview":    {"size":[540,960],   "samples":6,  "denoise":true, "blur":true},
+  "production": {"size":[1080,1920], "samples":48, "denoise":true, "blur":true},
+  "master":     {"size":[2160,3840], "samples":96, "denoise":true, "blur":true}
+}
