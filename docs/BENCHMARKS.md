@@ -1,5 +1,7 @@
 # Local measurements · 25 December 2026
 
+For optical work, see [Phase 0C](../reports/PHASE-00C-PERFORMANCE.md). Matched ten-pose Cycles means were 32.03 s on production, 13.07 s on premium and 6.15 s on balanced. Use `python studio.py estimate 000 --profile balanced --device oneapi` for a fresh estimate on the study. Existing Phase 0A measurements follow.
+
 ASUS S3407CA, Core Ultra 7 255H, Intel Graphics, Blender 5.3.1. See [environment](ENVIRONMENT.md). All jobs ran sequentially. Timings are observations from this session. Power mode, fan behavior, thermal equilibrium and driver cache state were uncontrolled.
 
 ## Rendering

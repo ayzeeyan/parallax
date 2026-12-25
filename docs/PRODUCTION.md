@@ -10,8 +10,32 @@ Start with `python studio.py doctor` and `python studio.py list`. Use `python st
 | preview (default) | 540×960 | 6 | 0.4 frame |
 | production | 1080×1920 | 48 | 0.4 frame |
 | master | 2160×3840 | 96 | 0.4 frame |
+| previs | 270×480 | 2 | off |
+| fast | 720×1280 | 8 | on |
+| balanced | 900×1600 | 12 | on |
+| premium | 1080×1920 | 20 | on |
+| reference | 1080×1920 | 48 | on |
 
 Cycles uses fixed sampling and OpenImageDenoise. EEVEE uses its own render sample count. Change shared defaults in config/profiles.json or pass `--size 720x1280`, `--samples 12` and `--fps 24`, `30` or `60` as needed. Use even dimensions for H.264. Master is optional and may exceed this machine's shared memory budget.
+
+Previs through premium use FAST prefiltering with Cycles. Use previs for timing and fast for development. Start routine shots at balanced, inspect motion and promote fine wires, glass or critical textures to premium or reference. Reference has production settings in a separate directory. Existing production jobs still resolve with `--profile production`. See [measured limits](../reports/PHASE-00C-PERFORMANCE.md).
+
+On the verified Intel adapter, try `--device oneapi --gpu-denoise --prefilter accurate` for higher quality guiding passes. This changes the frame key. Allow for first-use compilation and shared memory pressure. Omit both denoising overrides to restore the preset. Check the actual backend again after driver changes.
+
+## Plan a shot
+
+```powershell
+$shot = '000 --variant hero --profile balanced --device oneapi --frames 33-44 --output renders/shot-test'.Split(' ')
+python studio.py estimate @shot
+python studio.py render @shot --resume
+python studio.py export @shot --hd spline36 --delivery
+```
+
+Estimate verifies the selection first. With no matching timings it renders up to three missing midpoint samples, which count toward resume. Use `--probe 0` for history only or `--probe 1` through `--probe 9` to request additional probes. Each missing frame uses the closest measured pose in the selection. The ETA adds median job overhead and includes cold costs in the observed frame times. Fastest and slowest observations bound the scenario, with no statistical confidence guarantee. Allow extra time for long-run variation, validation and export. Only probe random-access scenes or baked simulations.
+
+Choose a separate profile, variant and range per shot. Repeat all render flags downstream. Optional overrides include `--no-blur`, `--no-denoise`, `--prefilter accurate`, and `--noise-threshold 0.08 --min-samples 4 --samples 20`. Zero threshold requests fixed sampling under the standard worker. Builders can still set shutter and disable blur for plates. A separate export per shot preserves its identity.
+
+For 9:16 sources, `--hd` selects a 1080×1920 output using Spline36. Bicubic and Lanczos are also available. Omit it for native size. Specify `--hd` again with `inspect --video` or `validate --video` on scaled clips. Add `--overlay path/to/title.png` on export for a straight-alpha, display-sRGB RGBA PNG at output size. A directory supplies six-digit PNGs using original frame numbers, one per selected frame. A transparent PNG represents a blank interval. Overlays use 8-bit display RGB blending after scaling, before Rec.709 conversion. The unoverlaid path retains 16-bit RGB until delivery conversion. Editing graphics changes the export name without invalidating 3D frames.
 
 ## Render and recover
 

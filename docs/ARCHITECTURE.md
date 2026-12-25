@@ -10,6 +10,8 @@ The key covers manifest, production Python files, declared inputs, worker bytes,
 
 ## Color and review
 
+Phase 0C keeps the original Blender worker bytes intact. When a prefilter or adaptive option is active, the hashed scene adapter in `studio/tune.py` loads the builder and applies the requested Cycles sampling settings. The original builder still owns light paths and art direction. Export scaling and graphics are downstream of frame identity. A content digest distinguishes overlay revisions. Forecasts use only validated frames and job overhead from matching records. The glTF, Three.js and Rust prototypes in `tools/phase00c/` are separate experiments without production recovery or general scene support.
+
 Blender 5.3's installed OCIO configuration exposes Standard, Khronos PBR Neutral, AgX, Filmic and ACES views among others. The study uses AgX Medium High Contrast on sRGB for controlled highlights and a stronger midtone separation. Compare PBR Neutral for future color-critical products. See [Blender displays and views](https://docs.blender.org/manual/en/5.3/render/color_management/displays_views.html).
 
 The worker writes 16-bit RGB PNG after the view transform. This is a lossless record of displayed values. It cannot recover scene-linear highlights. A half-float OpenEXR smoke render succeeded. For future compositing, preserve linear passes in EXR and convert through the appropriate Blender view once before SDR encoding. The CLI currently accepts PNG sequences for export. No EXR-to-display automation or HDR delivery was verified.
