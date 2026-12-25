@@ -178,6 +178,20 @@ class PrismLiveTests(unittest.TestCase):
         self.assertLess(np.abs(self.pixels(job, 3) - run[1]).max(), 1.01)
         self.assertGreater(np.abs(run[2] - run[1]).mean(), 0.1)
 
+    def test_held_shot_is_perfectly_still(self):
+        still = SCENE.replace("ball.location.x = 1\n", "ball.location.x = -1\n")
+        self.assertNotEqual(still, SCENE)
+        path = self.found["ball"][0] / "scene.py"
+        path.write_text(still, encoding="utf8")
+        try:
+            job = self.job("--engine", "prism", "--samples", "4")
+            core.render(job, range(1, 5))
+            first = self.pixels(job, 1)
+            for n in range(2, 5):
+                self.assertLess(np.abs(self.pixels(job, n) - first).max(), 1.01)
+        finally:
+            path.write_text(SCENE, encoding="utf8")
+
     def test_pause_holds_and_releases(self):
         job = self.job("--engine", "prism", "--samples", "2")
         flag = self.root / "hold"

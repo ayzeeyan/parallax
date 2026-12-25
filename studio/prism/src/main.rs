@@ -238,8 +238,8 @@ fn main() {
         grain: real(&look["grain"], 0.),
         vignette: real(&look["vignette"], 0.),
     };
-    // Phase 0D sampling, kept as a reference control, used one noise pattern for the whole film.
-    let classic = plan["classic"] == true;
+    // One noise pattern serves the whole film. A new one per frame measured less steady and would make held
+    // shots boil.
     let clean = plan["denoise"] == true;
     let raw = plan["raw"] == true;
     let denoiser = clean.then(|| {
@@ -289,7 +289,6 @@ fn main() {
             let m = &at.materials[o.material * MATERIAL..];
             o.kind == 2 && at.visible[i] > 0. && m[26] > 0. && m[25] > 0.
         });
-        let seed = plan["seed"].as_u64().unwrap_or(0) as u32 ^ if classic { 0 } else { (n as u32).wrapping_mul(0x9e3779b9) };
         for s in 0..samples {
             let time = (s as f32 + 0.5) / samples as f32;
             let count = objects.len();
@@ -317,7 +316,7 @@ fn main() {
             }
             let mut g = at.cameras.clone();
             let max_glass = int(&plan["glass"]) as u32;
-            let head = [w as u32, h as u32, s, samples, seed, light_count as u32, beams as u32, max_glass, int(&plan["bounces"]) as u32];
+            let head = [w as u32, h as u32, s, samples, plan["seed"].as_u64().unwrap_or(0) as u32, light_count as u32, beams as u32, max_glass, int(&plan["bounces"]) as u32];
             g.extend(head.map(f32::from_bits));
             g.extend([real(&look["clamp"], 10.), time, 0.]);
             // Short dispatches let the desktop use the GPU in between. One band per frame is the fastest.
