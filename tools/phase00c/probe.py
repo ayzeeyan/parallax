@@ -82,8 +82,8 @@ def trial(label, frame, width=810, samples=12, noise=0, minimum=4):
 
 if mode == "diagnostic":
     c.denoising_prefilter = "FAST"
-    for frame in (70,71):
-        trial("detail",frame,900,12)
+    for frame in (70, 71):
+        trial("detail", frame, 900, 12)
 elif mode == "profile":
     for frame in (71, 72):
         trial("baseline", frame, 1080, 48)

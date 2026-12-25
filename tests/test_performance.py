@@ -55,6 +55,15 @@ class PerformanceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.job(*flags)
 
+    def test_gpu_denoiser_is_explicit_and_isolated(self):
+        flags = ["--profile", "balanced", "--device", "oneapi"]
+        gpu = self.job(*flags, "--gpu-denoise")
+        self.assertNotEqual(gpu["key"], self.job(*flags)["key"])
+        self.assertTrue({"studio/tune.py", "studio/gpu_denoise.py"} <= gpu["inputs"].keys())
+        for bad in (["--device", "cpu"], ["--engine", "eevee"], [*flags, "--no-denoise"]):
+            with self.assertRaises(ValueError):
+                self.job(*bad, "--gpu-denoise")
+
     def test_estimate_samples_remaining_and_reuses_stamps(self):
         self.assertEqual(
             estimate.forecast([4, 7, 8], {1: 10, 2: 10, 3: 10, 9: 2}, 5)["seconds"], 19

@@ -6,9 +6,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path.cwd()))
 cli = runpy.run_path("studio.py")
-root = Path("renders/phase00c")
 for profile in sys.argv[1:]:
     project, variant = "001-opus", "film"
+    extra = []
+    if profile == "gpu":
+        profile = "balanced"
+        root = Path("renders/phase00c/gpu")
+        extra = ["--gpu-denoise", "--prefilter", "accurate"]
+    else:
+        root = Path("renders/phase00c")
     if profile == "gated":
         project, profile = "perf-optics", "balanced"
         frames = [
@@ -53,6 +59,7 @@ for profile in sys.argv[1:]:
             profile,
             "--output",
             str(root),
+            *extra,
         ]
     )
     job = cli["settings"](args)

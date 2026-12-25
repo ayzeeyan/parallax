@@ -25,6 +25,8 @@ plates = Path("renders/001-astra/production/plates/a43ad7f53d5cc1e5")
 
 
 def folder(profile, still=False):
+    if profile == "gpu":
+        return next((lab / "gpu/renders/001-opus/balanced/film").iterdir())
     if profile == "reference":
         return plates if still else optics
     which = "001-astra" if still else "001-opus"
@@ -196,6 +198,36 @@ def alternatives():
     )
 
 
+def gpu():
+    results = {}
+    folder_gpu = folder("gpu")
+    frames = range(85, 97)
+    clip = out / "gpu.mp4"
+    encode(read(next(folder_gpu.glob("job-*.json"))), frames, clip, "libx264", True, "spline36")
+    decoded = list(video_images(clip, (1080, 1920)))
+    rows = []
+    for n in sorted(set(sample).union(frames)):
+        ref = get("reference", n)
+        trial = get("gpu", n)
+        results[n] = metrics(ref, trial)
+        if n in frames:
+            results[n]["decoded"] = metrics(trial, decoded[n - 85])
+        if n in (71, 89, 90, 91, 113, 151):
+            rows.append(
+                [
+                    (f"{key}  /  {n}", mobile(image))
+                    for key, image in (
+                        ("Reference", ref),
+                        ("Balanced", get("balanced", n)),
+                        ("GPU accurate", trial),
+                    )
+                ]
+            )
+    sheet("gpu-detail", rows[::2])
+    sheet("gpu-motion", rows[1:4])
+    return results
+
+
 def gates():
     root = next((lab / "renders/perf-optics/balanced/film").iterdir())
     job = read(next(root.glob("job-*.json")))
@@ -267,13 +299,13 @@ def gallery():
     max-width:1450px;margin:auto;padding:2vw}img{width:100%}video{width:min(31%,360px)}
     a{color:#94deda}summary{cursor:pointer;padding:12px}details{border-top:1px solid #44505b}</style>
     <h1>Parallax · Phase 0C</h1><p>Open a sheet for comparison. Select the image for its full-size PNG.</p>
-    <p>Mechanical study · Balanced · Premium · Balanced with a separate HD annotation</p>"""
+    <p>Mechanical study · Balanced · Premium · Balanced with a separate HD annotation · Balanced with GPU denoising</p>"""
     ]
     clips = sorted(
         (lab / "exports/001-opus").glob("*.mp4"), key=lambda p: ("overlay" in p.name, p.name)
     )
-    for p in [out / "mechanical.mp4", *clips]:
-        src = "mechanical.mp4" if p.parent == out else "../" + p.relative_to(lab).as_posix()
+    for p in [out / "mechanical.mp4", *clips, out / "gpu.mp4"]:
+        src = p.name if p.parent == out else "../" + p.relative_to(lab).as_posix()
         parts.append(
             f'<video controls muted loop playsinline preload="metadata" src="{quote(src)}"></video>'
         )
@@ -313,6 +345,7 @@ for action in sys.argv[1:]:
         "alternatives": alternatives,
         "filters": filters,
         "gates": gates,
+        "gpu": gpu,
         "mechanical": mechanical,
         "gallery": gallery,
     }[action]()

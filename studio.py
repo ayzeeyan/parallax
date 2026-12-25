@@ -52,6 +52,7 @@ def parser():
         cmd.add_argument("--blur", action=argparse.BooleanOptionalAction)
         cmd.add_argument("--denoise", action=argparse.BooleanOptionalAction, help="Cycles only")
         cmd.add_argument("--prefilter", choices=["accurate", "fast", "none"])
+        cmd.add_argument("--gpu-denoise", action="store_true", help="oneAPI OpenImageDenoise")
         cmd.add_argument(
             "--noise-threshold", type=float, help="Cycles adaptive sampling, 0 for fixed"
         )

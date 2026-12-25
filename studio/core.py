@@ -155,6 +155,14 @@ def settings(args):
     if threshold:
         profile.update(noise_threshold=threshold, min_samples=minimum)
     tuned = threshold or "prefilter" in profile
+    adapter = ROOT / "studio/tune.py"
+    if args.gpu_denoise:
+        if not profile["denoise"] or (args.device or default_device()) != "oneapi":
+            raise ValueError("--gpu-denoise requires Cycles oneAPI and denoising")
+        profile["gpu_denoise"] = True
+        tuned = True
+        adapter = ROOT / "studio/gpu_denoise.py"
+        inputs.append(adapter)
     if tuned:
         inputs.append(ROOT / "studio/tune.py")
     inputs.extend(ROOT / p for p in data.get("inputs", []))
@@ -177,7 +185,7 @@ def settings(args):
     job["script"] = str(folder / "scene.py")
     if tuned:
         job["builder"] = job["script"]
-        job["script"] = str(ROOT / "studio/tune.py")
+        job["script"] = str(adapter)
     job["folder"] = str(
         args.output.resolve() / "renders" / args.project / args.profile / variant / key
     )
