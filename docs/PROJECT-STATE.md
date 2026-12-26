@@ -1,10 +1,12 @@
 # Current state · 2026-12-26
 
-Production 001 is finished and awaits human playback. Phase 0E is complete on main. Claude Opus 5.6 is the primary developer and creative lead. GPT-6.3-Astra is no longer available and its work stays as history. Both optical submissions and their reference renders remain frozen.
+Productions 001 and 001B are finished and await human playback. 001B is the recommended cut. Phase 0E is complete on main. Claude Opus 5.6 is the primary developer and creative lead. GPT-6.3-Astra is no longer available and its work stays as history. Both optical submissions and their reference renders remain frozen.
 
 **Use now** — Prism, the hardware path tracer, for finished frames. `--engine prism` with `--profile cinema` (0.99 s/frame), `swift` (0.45 s/frame, export with `--hd spline36`) or `hero` for stills. `--workload eco` renders gently in the background. Read [the skill](../.skills/prism-rendering/SKILL.md) before authoring. Cycles remains the reference and covers what Prism does not support.
 
 **Production 001** — `projects/001-your-phone-sees-upside-down`, a 40 s Short with narration, sound and captions. The [report](../reports/PRODUCTION-001-REPORT.md) lists files, measurements and limits. Each shot is its own project in a subfolder.
+
+**Production 001B** — `projects/001b-your-phone-sees-upside-down`, a 33.6 s alternative cut with new staging, captions and an original score. [Report](../reports/PRODUCTION-001B-REPORT.md). It introduces the [channel identity](../.skills/channel-identity/SKILL.md): `studio/captions.py`, `studio/grade.py`, `studio/score.py`.
 
 **Showcase** — `projects/optical`, 14 s. `benchmarks/phase00d` is the frozen Opus film re-rendered for comparison. The [Phase 0E report](../reports/PHASE-00E-REPORT.md) lists current media, timings, commands and limits. [Phase 0D](../reports/PHASE-00D-REPORT.md) introduced the renderer.
 
@@ -12,4 +14,4 @@ Production 001 is finished and awaits human playback. Phase 0E is complete on ma
 
 **Limits** — One GPU job at a time. Area lights only, no volumes or subsurface. Slight shimmer remains in fast blurred glass and on the gold wires. Master resolution and uploads are untested. Sound was measured but not heard.
 
-**Next** — Await a new assignment. Watch Production 001 on a phone with and without sound, then decide on the voice and publishing.
+**Next** — Await a new assignment. Watch 001 and 001B on a phone with and without sound, then decide on the version, the voice and publishing.
