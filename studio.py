@@ -180,7 +180,12 @@ def main(argv=None):
     if args.command == "build":
         return render(job, frames, save=True, build_only=True)
     if args.command == "render":
-        return render(job, frames, args.resume, args.save, workload=args.workload)
+        render(job, frames, args.resume, args.save, workload=args.workload)
+        if args.output.resolve() == ROOT:
+            from studio import storage
+
+            storage.retire(args.project)
+        return
     if args.command == "estimate":
         from studio.estimate import estimate
 

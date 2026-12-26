@@ -1,7 +1,9 @@
 """Where the space goes, what can be recreated, and cleanup that has to be asked for.
 
-Nothing here deletes by default. `cleanup` writes a manifest. Only `cleanup --execute MANIFEST --confirm ID`
-removes files, after classifying the project again and checking every entry. A file no rule recognises is kept.
+Nothing here deletes by default. `cleanup` writes a manifest and `cleanup --execute MANIFEST --confirm ID` applies it.
+`finalize` does both for a published production, after proving its final film. A finished render retires older versions
+of the same production whose source is committed. Every removal goes through execute(), which classifies the project
+again and checks each entry. A file no rule recognises is kept.
 Hard links are counted once: a finished frame appears in its job folder and in renders/<production>/film.
 """
 
@@ -35,7 +37,13 @@ CODECS = dict(
     lossless=["-pix_fmt", "gbrp16le", "-c:v", "ffv1", "-level", "3", "-g", "1", "-slices", "16", "-slicecrc", "1"],
     master=["-pix_fmt", "gbrp12le", "-c:v", "libx265", "-preset", "medium", "-crf", "4", "-x265-params", "keyint=30:log-level=error"],
 )
-WAITING = ("production is not approved", "no verified master")
+STATES = ("active", "completed", "published", "retired")
+GENERATED = ("renders", "exports", "previews", "masters")
+DISPOSABLE = (".png", ".jpg", ".exr", ".mp4", ".mkv", ".wav", ".cube", ".log", ".blend", ".blend1", ".bin", ".gltf")
+STAMP = re.compile(r"\d{6}\.json")
+WAITING = ("no verified master",)
+NO_FILM = "no verified final film"
+LOST = "cannot be recreated"
 MASTER_PSNR = 45  # dB, worst frame. Dense moving detail that misses it is encoded again at CLOSER
 CLOSER = "1"
 
@@ -94,9 +102,12 @@ def git(root, *args, data=None):
 
 
 def committed(root):
-    """SHA-256 of every file version Git holds, with both line endings, since keys hash working files."""
+    """SHA-256 of every file version in Git history, with both line endings, since keys hash working files.
+
+    Only commits count. A staged or abandoned version is an unreachable object that Git may drop."""
     found = set()
-    listing = git(root, "cat-file", "--batch-all-objects", "--batch-check").split(b"\n")
+    objects = b"\n".join(row.split()[0] for row in git(root, "rev-list", "--objects", "--all").splitlines())
+    listing = git(root, "cat-file", "--batch-check", data=objects + b"\n").split(b"\n") if objects else []
     names = [row.split()[0] for row in listing if b" blob " in row]
     stream = git(root, "cat-file", "--batch", data=b"\n".join(names) + b"\n") if names else b""
     at = 0
@@ -114,6 +125,9 @@ class Facts:
 
     def __init__(self, root, files, config, now=None):
         self.root, self.files, self.config = Path(root), files, config
+        if unknown := set(config["productions"].values()) - set(STATES):
+            raise ValueError(f"Unknown state {', '.join(sorted(unknown))} in config/storage.json. Use {', '.join(STATES)}")
+        self.films = {}
         self.now = time.time() if now is None else now
         self.tracked = set(git(root, "ls-files", "-z").decode("utf8").split("\0")) - {""}
         text = git(root, "grep", "-hoE", "[0-9a-f]{16}", "--", "*.md", "*.py", "*.mjs").decode("utf8", "replace")
@@ -141,6 +155,17 @@ class Facts:
 
     def state(self, name):
         return self.config["productions"].get(self.owner(name), "active")
+
+    def film(self, slug):
+        """The recorded final film of a published production, or None while it is missing or has another size."""
+        if slug not in self.films:
+            try:
+                record = core.read(self.root / "projects" / slug / "published.json")
+                info = self.files.get(record["film"])
+                self.films[slug] = record if info and info.st_size == record["bytes"] else None
+            except core.BAD_FRAME:
+                self.films[slug] = None
+        return self.films[slug]
 
     def busy(self, folder):
         return self.locked or self.now - self.newest.get(folder, 0) < 60 * self.config["quiet_minutes"]
@@ -174,6 +199,10 @@ class Facts:
             facts = dict(known=False)
         self.jobs[folder] = facts
         return facts
+
+    def lost(self, job):
+        """The gate on versions whose source no commit holds. The owner opens it in config/storage.json."""
+        return None if job["in_git"] or self.config.get("release_unrecoverable") else LOST
 
     def in_folder(self, folder):
         if not hasattr(self, "folders"):
@@ -214,6 +243,8 @@ def classify(name, facts):
         return verdict("A", "Tracked source")
     if any(fnmatch.fnmatch(name, p) for p in facts.config["preserve"]):
         return verdict("A", "Preserved by config/storage.json")
+    if top in GENERATED and len(parts) > 2 and facts.state(name) in ("published", "retired"):
+        return released(name, parts, leaf, folder, facts)
     if top in ("exports", "masters"):
         return verdict("B", "Final deliverable")
     if {"__pycache__", ".ruff_cache", ".pytest_cache"} & set(parts[:-1]):
@@ -226,22 +257,48 @@ def classify(name, facts):
         return preview(parts, facts)
     if top == "renders":
         return rendered(name, parts, leaf, folder, facts)
+    if re.fullmatch(r"reports/generated/storage/(cleanup-.*|inventory)\.json", name):
+        return verdict("C", "Spent cleanup manifest or inventory", 1, "active" if facts.busy(folder) else None)
     if name.startswith("reports/generated/") or top in ("projects", "benchmarks", "config", "assets"):
         return verdict("A", "Record or local source")
     return verdict("F", "No rule recognises this")
+
+
+def released(name, parts, leaf, folder, facts):
+    """Generated files of a published production or a recorded benchmark. Its source, final film and records stay."""
+    published = facts.state(name) == "published"
+    suffix = Path(leaf).suffix.lower()
+    if parts[0] == "exports":
+        if published and leaf.endswith("-captioned.mp4") and len(parts) == 3:
+            return verdict("B", "Final published film")
+        if suffix in (".srt", ".md") or "thumbnail" in name:
+            return verdict("B", "Publishing metadata")
+    if "voice" in parts[2:-1]:
+        return verdict("A", "Voice takes and word timing")
+    bundled = "bundles" in parts[2:-1]
+    if bundled and not leaf.endswith(RELEASED):
+        return verdict("A", "Bundle record, read by captions and score")
+    if not (bundled or suffix in DISPOSABLE or STAMP.fullmatch(leaf) or (parts[0] == "masters" and suffix == ".json")):
+        return verdict("A", "Render record or result") if suffix == ".json" else verdict("F", "No rule recognises this")
+    gate = "active" if facts.busy(folder) else NO_FILM if published and not facts.film(facts.owner(name)) else None
+    return verdict("D", "Generated file of a published production" if published else "Generated file of a recorded benchmark", 1, gate)
 
 
 def preview(parts, facts):
     key = next(iter(KEY.findall(parts[2])), None)
     known = [f for f in facts.jobs if f.endswith("/" + str(key))]
     if known and not facts.job(known[0]).get("current", True) and key not in facts.cited:
-        return verdict("D", "Review images of a superseded render", 2)
+        return verdict("D", "Review images of a superseded render", 2, facts.lost(facts.job(known[0])))
     return verdict("F" if not known else "C", "Review images")
 
 
 def rendered(name, parts, leaf, folder, facts):
     if len(parts) == 2 and PART.fullmatch(leaf):
         return verdict("D", "Unfinished frame", 1, "active" if facts.busy(folder) else None)
+    if len(parts) == 2 and Path(leaf).suffix.lower() in DISPOSABLE:
+        return verdict("D", "Loose test render", 2, "active" if facts.busy(folder) else None)
+    if len(parts) > 3 and parts[2] == "audio":
+        return verdict("A", "Audio stems, until publication")
     if len(parts) == 6 and KEY.fullmatch(parts[4]):
         return frame(leaf, folder, parts[2], facts)
     if len(parts) == 5 and parts[2] == "bundles":
@@ -253,7 +310,8 @@ def rendered(name, parts, leaf, folder, facts):
         gate = "active" if facts.busy(folder) else None
         if job["current"]:
             return verdict("C", "Scene bundle, recorded again by Blender", 2, gate)
-        return verdict("D", "Scene bundle of superseded source", 1, gate)
+        why = "source is in Git history" if job["in_git"] else "source was never committed"
+        return verdict("D", f"Superseded scene bundle, {why}", 1, gate or facts.lost(job))
     if len(parts) == 4 and parts[1] in facts.groups:
         gate = "active" if facts.busy(folder) else "production is active" if facts.state(name) == "active" else None
         linked = facts.files[name].st_nlink > 1
@@ -265,7 +323,7 @@ def rendered(name, parts, leaf, folder, facts):
         if parts[2] == "captions" and FRAME.fullmatch(leaf) and delivered:
             return verdict("C", "Caption plate, redrawn by post/captions.py", 2, gate)
         if parts[2] == "drafts" and leaf.endswith(".mp4") and delivered:
-            return verdict("D", "Draft cut replaced by the finished film", 2, gate)
+            return verdict("D", "Draft cut of an earlier version", 2, gate or facts.lost(dict(in_git=False)))
     return verdict("F", "No rule recognises this")
 
 
@@ -279,6 +337,7 @@ def frame(leaf, folder, profile, facts):
     if not FRAME.fullmatch(leaf):
         return verdict("A", "Render record: plan, timing and checksum")
     if not job["current"]:
+        gate = gate or facts.lost(job)
         if job["key"] in facts.cited:
             return verdict("C", "Superseded render cited in a report", 3, gate)
         why = "source is in Git history" if job["in_git"] else "source was never committed"
@@ -290,19 +349,20 @@ def frame(leaf, folder, profile, facts):
         gate = gate or "production is active"
     if profile not in facts.config["finished_profiles"]:
         return verdict("C", "Current working render", 2, gate)
-    if not gate and state != "approved":
-        gate = "production is not approved"
     if not gate and not facts.mastered(folder):
         gate = "no verified master"
     return verdict("C", "Current finished frame", 3, gate)
 
 
 class Survey:
-    def __init__(self, root=None, now=None):
+    def __init__(self, root=None, now=None, assume=None):
+        """assume: {production folder: final film record} to treat as published, for a dry run."""
         self.root = Path(root or core.ROOT).resolve()
         self.config = load_config(self.root)
+        self.config["productions"].update(dict.fromkeys(assume or {}, "published"))
         self.files, self.links = scan(self.root)
         self.facts = Facts(self.root, self.files, self.config, now)
+        self.facts.films.update(assume or {})
         for name in self.files:  # previews look jobs up by key
             parts = name.split("/")
             if parts[0] == "renders" and len(parts) == 6 and KEY.fullmatch(parts[4]):
@@ -310,16 +370,21 @@ class Survey:
         self.verdicts = {name: classify(name, self.facts) for name in self.files}
         self.inodes = inodes(self.files)
 
-    def plan(self, name, assume=()):
+    def plan(self, name, assume=(), only=None):
         """Files a plan may remove now. A linked file counts only when every one of its names may go.
 
         assume lists gates to treat as passed, for forecasting. Those files are never put in a manifest.
+        only limits the plan to one production. "superseded" is the part of balanced that Git can recreate.
         """
-        limit, chosen = LEVELS[name], []
+        limit, chosen = LEVELS["balanced" if name == "superseded" else name], []
         for names in self.inodes.values():
             if self.files[names[0]].st_nlink != len(names):
                 continue  # another name lives outside this project
+            if only and not any(self.facts.owner(n) == only for n in names):
+                continue
             verdicts = [self.verdicts[n] for n in names]
+            if name == "superseded" and not all("source is in Git history" in v["reason"] for v in verdicts):
+                continue
             if all(v["level"] and v["level"] <= limit and (not v["gate"] or v["gate"] in assume) for v in verdicts):
                 chosen.extend(names)
         return sorted(chosen, key=release_order)
@@ -407,13 +472,15 @@ def renderers():
     return [name for name in ("blender", "prism", "ffmpeg") if re.search(rf'(^|["/]){name}(\.exe)?("|$)', listing, re.M)]
 
 
-def contained(root, name):
-    """The absolute path of a manifest entry, or an error if it could reach anywhere else."""
+def contained(root, name, delivered=False):
+    """The absolute path of a manifest entry, or an error if it could reach anywhere else.
+
+    delivered opens exports and masters, for files of a published production or a recorded benchmark."""
     root = Path(root).resolve()
     parts = str(name).split("/")
     if not name or "\\" in name or ":" in name or name.startswith("/") or any(p in ("", ".", "..") for p in parts):
         raise ValueError(f"Unsafe path {name!r}")
-    if parts[0] in (".git", "exports", "masters", "projects", "assets", "config", "docs"):
+    if parts[0] in (".git", "projects", "assets", "config", "docs") or (parts[0] in ("exports", "masters") and not delivered):
         raise ValueError(f"Protected path {name!r}")
     path = root
     for part in parts:
@@ -438,12 +505,13 @@ def intact(root, folder):
         return False
 
 
-def make_manifest(survey, plan):
-    names = survey.plan(plan)
+def make_manifest(survey, plan, only=None):
+    names = survey.plan(plan, only=only)
     manifest = dict(
         created=datetime.now().astimezone().isoformat(timespec="seconds"),
         root=str(survey.root),
         plan=plan,
+        production=only,
         bytes=survey.bytes(names),
         files=[
             dict(path=n, size=s.st_size, mtime_ns=s.st_mtime_ns, ino=s.st_ino, kind=v["kind"], reason=v["reason"])
@@ -468,7 +536,7 @@ def execute(path, confirm, root=None):
     journal = dict(manifest=manifest["id"], removed=[], skipped=[], bytes=0)
     survey = Survey(root)  # takes the lock briefly to see whether it is free
     with hold(root):
-        allowed = set(survey.plan(manifest["plan"]))
+        allowed = set(survey.plan(manifest["plan"], only=manifest.get("production")))
         listed = {e["path"]: e for e in manifest["files"]}
 
         def stale(name):
@@ -495,11 +563,18 @@ def execute(path, confirm, root=None):
                 lost = {survey.files[n].st_ino for n in survey.facts.in_folder(folder)}
                 journal["skipped"] += [dict(path=n, why="master is damaged") for n in ready if survey.files[n].st_ino in lost]
                 ready = [n for n in ready if survey.files[n].st_ino not in lost]
+        # A published production loses its working files only while its recorded film is byte for byte the same.
+        for slug in {survey.facts.owner(n) for n in ready if survey.facts.state(n) == "published"}:
+            film = survey.facts.film(slug)
+            if not film or core.digest(root / film["film"]) != film["sha256"]:
+                hit = {survey.files[n].st_ino for n in ready if survey.facts.owner(n) == slug}
+                journal["skipped"] += [dict(path=n, why=NO_FILM) for n in ready if survey.files[n].st_ino in hit]
+                ready = [n for n in ready if survey.files[n].st_ino not in hit]
         folders, freed = set(), set()
         for name in sorted(ready, key=release_order):
             info = survey.files[name]
             try:
-                target = contained(root, name)
+                target = contained(root, name, "Generated file of a" in survey.verdicts[name]["reason"])
                 now = os.lstat(target)
                 if (now.st_size, now.st_mtime_ns, now.st_ino) != (info.st_size, info.st_mtime_ns, info.st_ino):
                     raise ValueError("changed during cleanup")
@@ -520,6 +595,162 @@ def execute(path, confirm, root=None):
     journal["bytes"] = sum(size for _, size in freed)
     core.write(root / f"reports/generated/storage/journal-{manifest['id']}.json", journal)
     return journal
+
+
+# After publication
+
+
+def check_film(path):
+    """Decode a whole film, picture and sound. Returns what is recorded about it, or raises."""
+    probe = subprocess.run(
+        [core.executable("ffprobe"), "-v", "error", "-count_frames", "-show_entries", "stream=codec_type,width,height,nb_read_frames:format=duration", "-of", "json", str(path)],
+        check=False, capture_output=True, encoding="utf8", errors="replace",
+    )  # fmt: skip
+    decoded = ffmpeg("-v", "error", "-xerror", "-i", path, "-f", "null", "-")
+    problem = probe.stderr or decoded.stderr
+    if probe.returncode or decoded.returncode or problem.strip():
+        raise ValueError(f"{path.name} does not decode cleanly: {problem.strip()[-300:]}")
+    data = json.loads(probe.stdout)
+    streams = {s["codec_type"]: s for s in data["streams"]}
+    if not {"video", "audio"} <= set(streams):
+        raise ValueError(f"{path.name} needs a picture and a sound stream")
+    video = streams["video"]
+    return dict(bytes=path.stat().st_size, sha256=core.digest(path), size=[video["width"], video["height"]], frames=int(video["nb_read_frames"]), seconds=round(float(data["format"]["duration"]), 3))
+
+
+def final_film(slug, facts):
+    """Prove that a production can lose its working files: one captioned film that decodes, and committed source."""
+    films = [n for n in facts.files if n.startswith("exports/") and n.count("/") == 2 and n.endswith("-captioned.mp4") and facts.owner(n) == slug]
+    if len(films) != 1:
+        raise ValueError(f"{slug} needs exactly one exports/<id>/*-captioned.mp4, found {len(films)}")
+    source = f"projects/{slug}"
+    status = subprocess.run(["git", "status", "--porcelain", "--", source], cwd=facts.root, check=True, capture_output=True, encoding="utf8").stdout
+    changed = [row for row in status.splitlines() if not row.endswith("/published.json")]
+    if changed or not any(n.startswith(source + "/") for n in facts.tracked):
+        raise ValueError(f"Commit {source} first. It is what recreates the film: {'; '.join(changed) or 'nothing is tracked'}")
+    return dict(film=films[0], **check_film(facts.root / films[0]))
+
+
+def finalize(names, published=False, apply=False, root=None):
+    """Release the working files of published productions. A dry run unless apply is given."""
+    if apply and not published:
+        raise ValueError("An export is not a publication. Add --published once the owner has confirmed the upload.")
+    root = Path(root or core.ROOT).resolve()
+    survey = Survey(root)
+    records = {}
+    for slug in dict.fromkeys(resolve(n, survey.facts) for n in names):
+        records[slug] = found = final_film(slug, survey.facts)
+        earlier = root / "projects" / slug / "published.json"
+        if earlier.exists() and core.read(earlier)["sha256"] != found["sha256"]:
+            raise ValueError(f"{found['film']} is not the film recorded in {earlier.relative_to(root).as_posix()}. Delete that record only if the new film was published.")
+        print(f"{found['film']}  {found['frames']} frames, {found['seconds']} s, decodes cleanly")
+    if apply:
+        path = root / "config/storage.json"
+        text = path.read_text(encoding="utf8")
+        config = json.loads(text)
+        config["productions"].update(dict.fromkeys(records, "published"))
+        states = ",\n".join(f"    {json.dumps(k)}: {json.dumps(v)}" for k, v in config["productions"].items())
+        path.write_text(re.sub(r'"productions": \{.*?\}', lambda _: f'"productions": {{\n{states}\n  }}', text, count=1, flags=re.S), encoding="utf8")
+        for slug, found in records.items():
+            core.write(root / "projects" / slug / "published.json", found)
+    survey = Survey(root, assume=records)
+    freed = 0
+    for slug in records:
+        manifest = make_manifest(survey, "conservative", slug)
+        held = [n for n, v in survey.verdicts.items() if v["gate"] and survey.facts.owner(n) == slug]
+        print(f"{gb(manifest['bytes'])}  {len(manifest['files'])} files of {slug}{f', {len(held)} held for now' if held else ''}")
+        if apply:
+            path = root / f"reports/generated/storage/cleanup-{slug}-{manifest['id']}.json"
+            core.write(path, manifest)
+            journal = execute(path, manifest["id"], root)
+            manifest["bytes"] = journal["bytes"]
+            print(f"{gb(journal['bytes'])}  removed, {len(journal['skipped'])} skipped")
+        freed += manifest["bytes"]
+    print(f"{gb(freed)}  {'recovered' if apply else 'would be recovered. Nothing was deleted'}")
+    if apply:
+        after = Survey(root)
+        for slug in records:
+            print(f"{after.bytes([n for n in after.files if after.facts.owner(n) == slug and n.split('/')[0] in GENERATED]) / 1e6:9.1f} MB  kept for {slug}")
+    return freed
+
+
+def retire(project):
+    """Release versions of a production that a finished render has replaced and a commit can recreate.
+
+    Runs after each render. Recent, cited, uncommitted and current versions stay. A problem never fails the render."""
+    try:
+        if not load_config(core.ROOT).get("auto_retire"):
+            return 0
+        survey = Survey()
+        slug = survey.facts.owner(f"renders/{project}/x")
+        if survey.facts.state(f"renders/{project}/x") not in ("active", "completed"):
+            return 0
+        manifest = make_manifest(survey, "superseded", slug)
+        if not manifest["files"]:
+            return 0
+        path = survey.root / f"reports/generated/storage/cleanup-superseded-{manifest['id']}.json"
+        core.write(path, manifest)
+        journal = execute(path, manifest["id"])
+        print(f"Retired superseded versions of {slug}: {len(journal['removed'])} files, {journal['bytes'] / GB:.2f} GB", flush=True)
+        return journal["bytes"]
+    except (ValueError, KeyError, OSError, subprocess.SubprocessError) as exc:
+        print(f"Superseded versions were kept: {exc}", flush=True)
+        return 0
+
+
+# Versions nobody can recreate
+
+
+def history(survey):
+    """Superseded renders and other files held because no commit has their source, one row per folder."""
+    rows, held = [], collections.defaultdict(list)
+    for name, v in survey.verdicts.items():
+        if v["gate"] == LOST:
+            held[name.rpartition("/")[0]].append(name)
+    for folder, names in sorted(held.items()):
+        job, parts = survey.facts.jobs.get(folder) or {}, folder.split("/")
+        row = dict(folder=folder, production=survey.facts.owner(names[0]), gb=round(survey.bytes(names) / GB, 3), files=len(names))
+        if len(parts) == 5:
+            row |= dict(shot=parts[1], profile=parts[2], variant=parts[3], of=job["count"], picture=sorted(names)[len(names) // 2])
+        row["last_written"] = datetime.fromtimestamp(max(survey.files[n].st_mtime for n in names)).isoformat(" ", "minutes")
+        rows.append(row)
+    return rows
+
+
+def contact_sheet(survey, rows, path, minimum=0.05, across=14):
+    """The middle frame of every held version of some length, beside the version that replaced it."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    facts, tiles = survey.facts, []
+    shots = collections.defaultdict(list)
+    for row in rows:
+        if "shot" in row and row["gb"] >= minimum:
+            shots[row["production"], row["shot"], row["variant"]].append(row)
+    for (_, shot, variant), found in shots.items():
+        current = [
+            f for f, j in facts.jobs.items()
+            if f.split("/")[1] == shot and f.split("/")[2] != "bundles" and f.split("/")[3] == variant and j["known"] and j["current"] and facts.frames(f)
+        ]  # fmt: skip
+        if current:
+            names = sorted(facts.frames(max(current, key=lambda f: len(facts.frames(f)))))
+            tiles.append((names[len(names) // 2], shot, "CURRENT", (120, 220, 150)))
+        for row in sorted(found, key=lambda r: r["last_written"]):
+            tiles.append((row["picture"], f"{shot} {row['profile']}", f"{row['files']}/{row['of']}  {row['gb']:.2f} GB", (255, 190, 110)))
+    w, h, text = 144, 256, 34
+    font = ImageFont.load_default(11)
+    sheet = Image.new("RGB", (across * (w + 6) + 6, -(-len(tiles) // across) * (h + text + 6) + 6), (18, 18, 20))
+    draw = ImageDraw.Draw(sheet)
+    for k, (name, title, note, color) in enumerate(tiles):
+        x, y = 6 + k % across * (w + 6), 6 + k // across * (h + text + 6)
+        with Image.open(survey.root / name) as im:
+            im = im.convert("RGB")
+            im.thumbnail((w, h))
+            sheet.paste(im, (x + (w - im.width) // 2, y))
+        draw.text((x, y + h + 3), title, (230, 230, 230), font)
+        draw.text((x, y + h + 17), note, color, font)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(path, quality=86)
+    return len(tiles)
 
 
 # Forecasts
@@ -562,7 +793,7 @@ def forecast(slug, survey, finished="cinema", draft="preview"):
     count = sum(n for _, n in shots(slug, facts))
     area = {p: profiles[p]["size"][0] * profiles[p]["size"][1] for p in (finished, draft)}
     mine = [n for n in survey.files if facts.owner(n) == slug]
-    bundles = sorted(survey.bytes(facts.in_folder(f)) for f in {n.rpartition("/")[0] for n in mine if "/bundles/" in n})
+    bundles = sorted(survey.bytes(facts.in_folder(f)) for f in {n.rpartition("/")[0] for n in mine if "/bundles/" in n and n.endswith("/scene.json")})
     result = dict(
         frames=count,
         finished=count * area[finished] * rates.get(finished, PNG_BPP),
@@ -693,6 +924,13 @@ def add_parser(commands):
     mode = archive.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="the default")
     mode.add_argument("--execute", action="store_true", help="write the masters")
+    final = sub.add_parser("finalize", help="release the working files of published productions. A dry run without --apply")
+    final.add_argument("production", nargs="+")
+    final.add_argument("--published", action="store_true", help="the owner has confirmed that the film is public")
+    mode = final.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="the default")
+    mode.add_argument("--apply", action="store_true", help="delete. Needs --published")
+    sub.add_parser("history", help="contact sheet and list of old versions that cannot be recreated")
     estimate = sub.add_parser("estimate", help="forecast the space a production needs")
     estimate.add_argument("production")
 
@@ -717,12 +955,12 @@ def masters_needed(survey):
 
 def cleanup_summary(survey):
     total = survey.bytes()
-    print(f"\n{'Plan':14}{'Now':>12}{'Once approved':>16}{'Left':>12}")
+    print(f"\n{'Plan':14}{'Now':>12}{'With masters':>16}{'Left':>12}")
     for plan in LEVELS:
         now, later = survey.bytes(survey.plan(plan)), survey.bytes(survey.plan(plan, WAITING))
         new = masters_needed(survey) if later > now else 0
         print(f"{plan:14}{now / GB:9.2f} GB{later / GB:13.2f} GB{(total - later + new) / GB:9.2f} GB")
-    print("Once approved: productions marked approved, with verified masters. Left includes those masters.")
+    print("With masters: completed productions whose finished frames have verified masters. Left includes those masters.")
 
 
 def run(args):
@@ -732,6 +970,8 @@ def run(args):
         return journal
     if args.action == "cleanup" and args.confirm:
         raise ValueError("--confirm goes with --execute MANIFEST")
+    if args.action == "finalize":
+        return finalize(args.production, args.published, args.apply)
     survey = Survey()
     folder = survey.root / "reports/generated/storage"
     budgets = survey.config["budgets_gb"]
@@ -755,6 +995,14 @@ def run(args):
         print(f"Dry run. {manifest['bytes'] / GB:.2f} GB could be removed. Nothing was deleted.\nManifest {path}")
         print(f"To apply it: python studio.py storage cleanup --execute {path.relative_to(survey.root).as_posix()} --confirm {manifest['id']}")
         return manifest
+    if args.action == "history":
+        rows = history(survey)
+        core.write(folder / "history.json", rows)
+        shown = contact_sheet(survey, rows, folder / "history.jpg")
+        for row in sorted(rows, key=lambda r: -r["gb"]):
+            print(f"{row['gb']:8.2f} GB {row['files']:5} files  {row['last_written']}  {row['folder']}")
+        print(f"{gb(survey.bytes([n for n, v in survey.verdicts.items() if v['gate'] == LOST]))}  in {len(rows)} folders. {shown} pictures in {folder / 'history.jpg'}")
+        return rows
     if args.action == "report":
         return report(survey, args.production, budgets)
     slug = resolve(args.production, survey.facts)
@@ -764,7 +1012,7 @@ def run(args):
         for label, key in [("cinema frames", "finished"), ("preview frames", "draft"), ("scene bundles", "bundles"), ("working peak, one version", "working"), ("master, if archived", "master"), ("on disk now", "present"), ("free on this disk", "free")]:
             print(f"{gb(f[key])}  {label}")
         if f["working"] > budgets["working"] * GB:
-            print(f"Above the {budgets['working']} GB working budget. Archive and release shots as they are approved.")
+            print(f"Above the {budgets['working']} GB working budget. Archive shots as they are settled.")
         if f["free"] - f["working"] < budgets["min_free"] * GB:
             print("Not enough free space for a full render.")
         return f

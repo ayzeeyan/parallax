@@ -28,21 +28,30 @@ class StorageTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve() / "studio"
         self.assertFalse(self.root.is_relative_to(core.ROOT))
-        self.approve("review")
+        self.approve("completed")
         core.write(self.root / "projects/007-demo/a/project.json", dict(id="p007-a", title="A", seconds=0.1, fps=30, seed=1, variants=["film"]))
-        self.put("projects/007-demo/a/scene.py", b"build = 1\n")
         self.put(".cache/prism.lock", b"")
-        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
-        subprocess.run(["git", "add", "projects", "config"], cwd=self.root, check=True, capture_output=True)
+        self.git("init", "-q")
+        self.earlier = core.digest(self.put("projects/007-demo/a/scene.py", b"build = 0\n"))
+        self.commit()
+        self.put("projects/007-demo/a/scene.py", b"build = 1\n")
+        self.commit()
         for target in (patch.object(storage, "renderers", return_value=[]), patch.object(core, "ROOT", self.root)):
             target.start()
             self.addCleanup(target.stop)
         self.real_profiles = core.read(Path(storage.__file__).parents[1] / "config/profiles.json")
         core.write(self.root / "config/profiles.json", self.real_profiles)
 
-    def approve(self, state):
+    def git(self, *args):
+        subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
+
+    def commit(self):
+        self.git("add", "projects", "config")
+        self.git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "x", "--no-gpg-sign")
+
+    def approve(self, state, **options):
         config = core.read(Path(storage.__file__).parents[1] / "config/storage.json")
-        core.write(self.root / "config/storage.json", dict(config, productions={"007-demo": state}))
+        core.write(self.root / "config/storage.json", dict(config, productions={"007-demo": state}, **options))
 
     def put(self, name, data=b"data"):
         path = self.root / name
@@ -51,9 +60,10 @@ class StorageTests(unittest.TestCase):
         return path
 
     def inputs(self, changed=False):
+        """changed: True for an earlier commit, "lost" for source that no commit holds."""
         files = ["projects/007-demo/a/project.json", "projects/007-demo/a/scene.py"]
         found = {f: core.digest(self.root / f) for f in files}
-        return dict(found, **{files[1]: "0" * 64}) if changed else found
+        return dict(found, **{files[1]: "0" * 64 if changed == "lost" else self.earlier}) if changed else found
 
     def render(self, profile="cinema", key=NOW, frames=3, changed=False):
         folder = f"renders/p007-a/{profile}/film/{key}"
@@ -117,7 +127,7 @@ class StorageTests(unittest.TestCase):
             link.symlink_to(target, target_is_directory=True)
 
     def test_classes(self):
-        finished, draft, old = self.render(), self.render("preview"), self.render("preview", OLD, changed=True)
+        finished, draft, old = self.render(), self.render("preview"), self.render("preview", OLD, changed="lost")
         partial = self.render("swift", frames=2)
         for name in ("exports/p007/film.mp4", "renders/p007/voice/line.wav", "renders/p007/try.py", "renders/000001.part.png"):
             self.put(name)
@@ -161,6 +171,19 @@ class StorageTests(unittest.TestCase):
         self.assertLess(journal["removed"].index(f"{bundle}/scene.json"), journal["removed"].index(f"{bundle}/positions.bin"))
         self.assertTrue(all((self.root / keep / f"{n:06}.png").exists() for n in (1, 2, 3)))
 
+    def test_versions_without_committed_source_wait_for_the_owner(self):
+        self.render("preview", OLD, changed="lost")
+        self.bundle(changed="lost")
+        self.put("exports/p007/film.mp4")
+        self.put("renders/p007/drafts/cut.mp4")
+        for plan in storage.LEVELS:
+            self.assertEqual(self.survey().plan(plan, storage.WAITING), [])
+        staged = self.put("projects/007-demo/a/scene.py", b"staged\n")
+        self.git("add", "projects")  # an object without a commit is not a safe source
+        self.assertNotIn(core.digest(staged), storage.committed(self.root))
+        self.approve("completed", release_unrecoverable=True)
+        self.assertEqual(len(self.survey().plan("balanced")), 6)
+
     def test_a_linked_frame_goes_only_with_all_its_names(self):
         old = self.render("preview", OLD, changed=True)
         self.link(old, "draft-film")
@@ -168,7 +191,7 @@ class StorageTests(unittest.TestCase):
         self.link(old, "film")  # the finished film uses these frames too
         self.assertEqual(self.survey().plan("balanced"), [])
         os.link(self.root / old / "000001.png", self.root.parent / "elsewhere.png")
-        gates = ("production is not approved", "no verified master")
+        gates = storage.WAITING
         self.assertNotIn(f"{old}/000001.png", self.survey().plan("aggressive", gates))
 
     def test_confirmation_tampering_and_running_renderers(self):
@@ -250,13 +273,14 @@ class StorageTests(unittest.TestCase):
             self.assertEqual(self.survey().plan("aggressive"), [])
             other.stdin.close()
 
-    def test_finished_frames_need_approval_and_an_intact_master(self):
+    def test_finished_frames_need_an_intact_master(self):
         folder = self.render()
         self.link(folder, "film")
         plan = lambda: self.survey().plan("aggressive")  # noqa: E731
         job = self.survey().facts.job(folder)
+        self.approve("active")
         self.assertEqual(plan(), [])
-        self.approve("approved")
+        self.approve("completed")
         self.assertEqual(plan(), [])
         for codec in storage.CODECS:
             movie = storage.make_master(self.root, folder, job, codec)
@@ -279,6 +303,89 @@ class StorageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fail their checksum"):
             storage.make_master(self.root, folder, job, "lossless")
         self.assertFalse((self.root / "masters").exists())
+
+    def published_fixture(self):
+        """A finished production with every kind of generated file, all more than an hour old."""
+        film = self.root / "exports/p007/demo-captioned.mp4"
+        film.parent.mkdir(parents=True)
+        made = storage.ffmpeg("-f", "lavfi", "-i", "testsrc=s=90x160:d=0.2", "-f", "lavfi", "-i", "sine=d=0.2", "-pix_fmt", "yuv420p", film)
+        self.assertEqual(made.returncode, 0, made.stderr)
+        self.link(self.render(), "film")
+        self.render("preview", OLD, changed="lost")
+        self.bundle(changed="lost")
+        for name in ("exports/p007/demo-clean.mp4", "exports/p007/demo.srt", "exports/p007/thumbnails/a.png", "exports/p007/audio/mix.wav", "exports/p007/notes.xyz",
+                     "masters/p007-a/x.mkv", "masters/p007-a/x.json", "renders/p007/voice/line.wav", "renders/p007/audio/mix.wav", "renders/p007/try.py",
+                     "previews/p007/c1.png", "renders/p008/film/000001.png"):  # fmt: skip
+            self.put(name)
+        return film
+
+    def finalize(self, **options):
+        real, ahead = storage.Survey, time.time() + 86400
+        with patch.object(storage, "Survey", lambda root=None, assume=None: real(root, now=ahead, assume=assume)):
+            return storage.finalize(["007"], root=self.root, **options)
+
+    def test_finalize_is_a_dry_run_and_needs_confirmed_publication(self):
+        args = cli.parser().parse_args(["storage", "finalize", "007", "--published"])
+        self.assertFalse(args.apply)
+        self.published_fixture()
+        before, config = self.names(), (self.root / "config/storage.json").read_bytes()
+        self.assertGreater(self.finalize(published=True), 0)
+        self.assertGreater(self.finalize(), 0)
+        with self.assertRaisesRegex(ValueError, "not a publication"):
+            self.finalize(apply=True)
+        self.assertEqual(self.names(), before)
+        self.assertEqual((self.root / "config/storage.json").read_bytes(), config)
+
+    def test_finalize_keeps_film_source_voice_and_records(self):
+        film = self.published_fixture()
+        good, before = film.read_bytes(), self.names()
+        self.finalize(published=True, apply=True)
+        left = self.names()
+        self.assertEqual(film.read_bytes(), good)
+        self.assertEqual(core.read(self.root / "config/storage.json")["productions"], {"007-demo": "published"})
+        self.assertEqual(core.read(self.root / "projects/007-demo/published.json")["sha256"], core.digest(film))
+        for name in ("exports/p007/demo.srt", "exports/p007/thumbnails/a.png", "exports/p007/notes.xyz", "renders/p007/voice/line.wav", "renders/p007/try.py",
+                     "renders/p008/film/000001.png", f"renders/p007-a/bundles/film-{OLD}/export.log", f"renders/p007-a/cinema/film/{NOW}/job-1.json"):  # fmt: skip
+            self.assertIn(name, left)
+        self.assertEqual({n for n in before if n.startswith("projects/")} - left, set())
+        kept = {n for n in left if n.endswith((".png", ".wav", ".mkv", ".bin", ".mp4"))}
+        self.assertEqual(kept, {"exports/p007/demo-captioned.mp4", "exports/p007/thumbnails/a.png", "renders/p007/voice/line.wav", "renders/p008/film/000001.png"})
+
+    def test_finalize_refuses_a_broken_film_and_uncommitted_source(self):
+        film = self.published_fixture()
+        good, before = film.read_bytes(), self.names()
+        film.write_bytes(good[: len(good) // 2])
+        with self.assertRaises(ValueError):
+            self.finalize(published=True, apply=True)
+        film.write_bytes(good)
+        self.put("projects/007-demo/a/scene.py", b"build = 2\n")
+        with self.assertRaisesRegex(ValueError, "Commit"):
+            self.finalize(published=True, apply=True)
+        self.assertEqual(self.names(), before)
+
+    def test_a_film_changed_after_its_record_holds_everything(self):
+        film = self.published_fixture()
+        core.write(self.root / "projects/007-demo/published.json", dict(film="exports/p007/demo-captioned.mp4", bytes=film.stat().st_size, sha256="0" * 64))
+        self.approve("published")
+        self.assertTrue(self.survey().plan("conservative"))
+        self.assertEqual(self.clean("conservative")["removed"], [])
+        film.write_bytes(b"short")
+        self.assertEqual(self.survey().plan("aggressive"), [])
+        self.approve("shipped")
+        with self.assertRaisesRegex(ValueError, "Unknown state"):
+            self.survey()
+
+    def test_a_render_retires_only_versions_git_can_recreate(self):
+        old, lost, now = self.render("preview", OLD, changed=True), self.render("preview", "c" * 16, changed="lost"), self.render("preview")
+        real, ahead = storage.Survey, time.time() + 86400
+        self.assertEqual(storage.retire("p007-a"), 0)  # too recent
+        with patch.object(storage, "Survey", lambda root=None: real(root, now=ahead)):
+            self.approve("active", auto_retire=False)
+            self.assertEqual(storage.retire("p007-a"), 0)
+            self.approve("active")
+            self.assertGreater(storage.retire("p007-a"), 0)
+        self.assertFalse((self.root / old / "000001.png").exists())
+        self.assertTrue((self.root / lost / "000001.png").exists() and (self.root / now / "000001.png").exists())
 
     def test_duplicates_compare_content(self):
         block = bytes(200_000)

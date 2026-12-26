@@ -1,18 +1,28 @@
 {
-  "budgets_gb": {"retained_per_short": 2, "working": 15, "studio": 45, "min_free": 20},
+  "budgets_gb": {"retained_per_short": 0.25, "working": 15, "studio": 15, "min_free": 20},
   "quiet_minutes": 60,
+  "auto_retire": true,
+  "release_unrecoverable": false,
   "finished_profiles": ["cinema", "cinema-0d", "hero", "production", "master", "premium", "reference"],
   "productions": {
-    "001-your-phone-sees-upside-down": "review",
-    "001b-your-phone-sees-upside-down": "review",
-    "002-noise-cancellation": "review",
-    "003-how-to-move-on": "review",
-    "004-the-department-of-overthinking": "review",
-    "optical": "review"
+    "001-your-phone-sees-upside-down": "completed",
+    "001b-your-phone-sees-upside-down": "completed",
+    "002-noise-cancellation": "completed",
+    "003-how-to-move-on": "completed",
+    "004-the-department-of-overthinking": "completed",
+    "005-the-last-one-percent": "completed",
+    "optical": "retired",
+    "000": "retired",
+    "001-opus": "retired",
+    "001-astra": "retired",
+    "phase00c": "retired",
+    "phase00d": "retired",
+    "smoke path": "retired"
   },
   "preserve": [
-    "renders/001-opus/*", "renders/001-astra/*", "renders/optical-match/*", "renders/phase00c/*", "renders/phase00d/*",
-    "previews/001-opus/*", "previews/001-astra/*",
-    "renders/*/voice/*", "renders/*/audio/*"
+    "exports/001-opus/submission/*", "exports/001-astra/submission/*", "exports/optical/stills/*",
+    "exports/optical/cinema-film-fb8ce96d7eb5b131-libx264-delivery.mp4",
+    "renders/phase00c/review/*.jpg", "renders/phase00d/review/*", "renders/phase00d/threejs/*",
+    "renders/*/voice/*"
   ]
 }
