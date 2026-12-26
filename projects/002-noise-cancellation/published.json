@@ -1,0 +1,11 @@
+{
+  "film": "exports/p002/002-noise-cancellation-captioned.mp4",
+  "bytes": 106513756,
+  "sha256": "d0d2a0c6940857fa0ae8e3c094b6f2dcff3f0fa7bb9f8e771d8fbbfb12275202",
+  "size": [
+    1080,
+    1920
+  ],
+  "frames": 1188,
+  "seconds": 39.6
+}

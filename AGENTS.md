@@ -88,6 +88,7 @@ python studio.py benchmark
 python studio.py storage report
 python studio.py storage estimate 004
 python studio.py storage cleanup --plan balanced
+python studio.py storage finalize 006 --published
 python -m unittest discover -s tests -v
 ```
 
@@ -101,12 +102,15 @@ Consult `docs/ENVIRONMENT.md` and `docs/BENCHMARKS.md` for measured limits.
 
 ## Storage
 
-Follow `.skills/storage-management/SKILL.md`. Budgets are 2 GB retained per Short, 15 GB working and 45 GB for the studio.
+Follow `.skills/storage-management/SKILL.md`. Budgets are 250 MB retained per published Short, 15 GB working and 15 GB for the studio.
+A production is `active`, then `completed` once its export is verified, then `published` once the owner confirms the upload.
+Never infer publication from an export. After that confirmation, run `storage finalize <id> --published --apply`.
+It keeps the final captioned MP4, source, assets, voices and metadata, and removes the rest.
 Run `storage estimate` before a production and `storage report` at handoff. Report both totals.
-Commit scene source before long renders. Uncommitted versions leave frames nobody can recreate.
+Commit scene source before long renders. Superseded versions retire automatically only when Git holds their source.
 Preview timing at `preview`. Render `cinema` once the shot is settled, one shot at a time.
-Cleanup and archive are dry runs by default. Use `--execute` only after the owner approves that plan.
-Never delete render folders, bundles or links by hand. Only the owner marks a production `approved`.
+Other cleanup and archive commands are dry runs. Use `--execute` only after the owner approves that plan.
+Never delete render folders, bundles or links by hand.
 
 ## Build and review
 

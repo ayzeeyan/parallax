@@ -93,7 +93,7 @@ Keep IDs unique, with lowercase letters, digits and hyphens. Use `inputs` for an
 
 ## Storage
 
-A 40 s Short at `cinema` writes about 13 GB of 16-bit frames, 3 GB of previews and up to 3 GB of scene bundles. Each superseded version adds the same again. Renders stop before starting if they would leave under 20 GB free. See [storage-management](../.skills/storage-management/SKILL.md) for reports, forecasts, masters and cleanup, and the [Phase 0F report](../reports/PHASE-00F-REPORT.md) for measurements. New productions count as `active` until `config/storage.json` says otherwise.
+A 40 s Short at `cinema` writes about 13 GB of 16-bit frames, 3 GB of previews and up to 3 GB of scene bundles. Superseded versions retire after the next render once Git holds their source. Renders stop before starting if they would leave under 20 GB free. See [storage-management](../.skills/storage-management/SKILL.md) for reports, forecasts, masters and cleanup, and the [Phase 0F report](../reports/PHASE-00F-REPORT.md) for measurements. New productions count as `active` until `config/storage.json` says otherwise. After the owner confirms publication, `python studio.py storage finalize <id> --published --apply` keeps the final film and source and removes the rest.
 
 ## Tests
 

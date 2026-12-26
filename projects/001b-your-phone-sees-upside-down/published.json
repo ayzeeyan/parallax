@@ -1,0 +1,11 @@
+{
+  "film": "exports/p001b/001b-your-phone-sees-upside-down-captioned.mp4",
+  "bytes": 49005491,
+  "sha256": "c01d35611972a55796f53b527e659c734005515328b12ec1afd26c01630807cd",
+  "size": [
+    1080,
+    1920
+  ],
+  "frames": 1008,
+  "seconds": 33.6
+}

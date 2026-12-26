@@ -480,7 +480,8 @@ def contained(root, name, delivered=False):
     parts = str(name).split("/")
     if not name or "\\" in name or ":" in name or name.startswith("/") or any(p in ("", ".", "..") for p in parts):
         raise ValueError(f"Unsafe path {name!r}")
-    if parts[0] in (".git", "projects", "assets", "config", "docs") or (parts[0] in ("exports", "masters") and not delivered):
+    source = parts[0] in ("projects", "assets", "config", "docs") and "__pycache__" not in parts
+    if parts[0] == ".git" or source or (parts[0] in ("exports", "masters") and not delivered):
         raise ValueError(f"Protected path {name!r}")
     path = root
     for part in parts:
@@ -650,12 +651,14 @@ def finalize(names, published=False, apply=False, root=None):
         config = json.loads(text)
         config["productions"].update(dict.fromkeys(records, "published"))
         states = ",\n".join(f"    {json.dumps(k)}: {json.dumps(v)}" for k, v in config["productions"].items())
-        path.write_text(re.sub(r'"productions": \{.*?\}', lambda _: f'"productions": {{\n{states}\n  }}', text, count=1, flags=re.S), encoding="utf8")
+        path.write_text(re.sub(r'"productions": \{.*?\}', lambda _: f'"productions": {{\n{states}\n  }}', text, count=1, flags=re.S), encoding="utf8", newline="\n")
         for slug, found in records.items():
             core.write(root / "projects" / slug / "published.json", found)
     survey = Survey(root, assume=records)
-    freed = 0
+    freed, chosen = 0, set()
     for slug in records:
+        if apply and chosen:
+            survey = Survey(root, assume=records)  # productions can share linked frames
         manifest = make_manifest(survey, "conservative", slug)
         held = [n for n, v in survey.verdicts.items() if v["gate"] and survey.facts.owner(n) == slug]
         print(f"{gb(manifest['bytes'])}  {len(manifest['files'])} files of {slug}{f', {len(held)} held for now' if held else ''}")
@@ -663,9 +666,11 @@ def finalize(names, published=False, apply=False, root=None):
             path = root / f"reports/generated/storage/cleanup-{slug}-{manifest['id']}.json"
             core.write(path, manifest)
             journal = execute(path, manifest["id"], root)
-            manifest["bytes"] = journal["bytes"]
+            path.unlink()  # the journal lists what went
+            freed += journal["bytes"]
             print(f"{gb(journal['bytes'])}  removed, {len(journal['skipped'])} skipped")
-        freed += manifest["bytes"]
+        chosen.update(e["path"] for e in manifest["files"])
+    freed = freed if apply else survey.bytes(chosen)
     print(f"{gb(freed)}  {'recovered' if apply else 'would be recovered. Nothing was deleted'}")
     if apply:
         after = Survey(root)
@@ -691,6 +696,7 @@ def retire(project):
         path = survey.root / f"reports/generated/storage/cleanup-superseded-{manifest['id']}.json"
         core.write(path, manifest)
         journal = execute(path, manifest["id"])
+        path.unlink()
         print(f"Retired superseded versions of {slug}: {len(journal['removed'])} files, {journal['bytes'] / GB:.2f} GB", flush=True)
         return journal["bytes"]
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as exc:
