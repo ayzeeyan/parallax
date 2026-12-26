@@ -356,7 +356,7 @@ def effects():
 
 def voices():
     """The cast. Everyone here is a machine, so each voice also passes through a small metal chest."""
-    cast, crowd = s.Track(LONG), s.Track(LONG)
+    gus, small, crowd = s.Track(LONG), s.Track(LONG), s.Track(LONG)
     pip = {"day", "charger"}
     loud = LINE.get("loud", {})
     for at, key, _ in spoken():
@@ -381,7 +381,7 @@ def voices():
             room, pan = 0.30, 0.2
         elif key in ("wait", "what"):
             room = 0.20
-        cast.add(at, a, loud.get(key, 1.0), pan, room)
+        (small if key in pip else gus).add(at, a, loud.get(key, 1.0), pan, room)
     ear = lambda shot, x, key, g, pan=0.0, room=0.35: crowd.add(START[shot] + x, sf.read(WORK / f"voice/{key}.wav")[0], g, pan, room)  # noqa: E731
     for x, key, g, pan in ((-0.05, "aah1", 0.20, 0.7), (0.15, "aah2", 0.15, -0.7), (1.28, "tooth", 0.50, 0.6), (0.7, "aah3", 0.12, -0.6)):
         ear("panic", x, key, g, pan)
@@ -390,12 +390,10 @@ def voices():
     for x, key, g, pan in ((0.0, "yay2", 0.35, 0.6), (0.18, "yay3", 0.55, -0.4), (0.7, "yay1", 0.40, 0.4), (0.95, "yay2", 0.35, -0.6)):
         ear("joy", x, key, g, pan)
     ear("whirl", 0.05, "aah2", 0.65, 0.1, 0.15), ear("whirl", 0.45, "aah1", 0.55, 0.1, 0.15)
-    for i in range(2):
-        ear("gen", 1.12 + 0.95 * i, "huh", 0.0 if i else 0.0, 0.1, 0.05)
     stop = START["panel"] + CUE["panel"]["lit"][1][0]
     hall = s.hall(rng, 1.4, 4800, 0.5)
     gate = (1 - s.ease((T - stop) / 0.05) * s.ease((START["deal"] - T) / 0.05))[:, None]
-    return cast.out(hall, 0.8), crowd.out(hall, 0.8) * gate
+    return gus.out(hall, 0.8), small.out(hall, 0.8), crowd.out(hall, 0.8) * gate
 
 
 def master(parts, dest, target=-14.0):
@@ -418,7 +416,8 @@ if __name__ == "__main__":
         for name, a in [*music().items(), *effects().items()]:
             save(f"source-{name}", a)
     raw = {k: load(f"source-{k}") for k in LEVELS}
-    cast, crowd = voices()
+    gus, pip, crowd = voices()
+    cast = gus + pip
     speech = s.presence(cast)
     ride = 10 ** (np.interp(T, *zip(*LINE["ride"])) / 20)[:, None]
     parts = {k: s.duck(a, speech, 4.0, 13.0, 6.0) * LEVELS[k] * ride for k, a in raw.items()}
@@ -426,7 +425,7 @@ if __name__ == "__main__":
     report = {}
     report["mix"], gain = master(full, OUT / "mix.wav")
     report["music-master"], _ = master(dict(music=sum(a * LEVELS[k] for k, a in raw.items())), OUT / "music-master.wav", -15.0)
-    for name, a in [*full.items(), *((f"music-{k}", v) for k, v in parts.items())]:
+    for name, a in [*full.items(), ("dialogue-gus", gus), ("dialogue-pip", pip), *((f"music-{k}", v) for k, v in parts.items())]:
         a = a * gain
         sf.write(OUT / f"stem-{name}.wav", a, s.SR, subtype="PCM_24" if np.abs(a).max() < 1 else "FLOAT")
         report[f"stem-{name}"] = s.measure(OUT / f"stem-{name}.wav")

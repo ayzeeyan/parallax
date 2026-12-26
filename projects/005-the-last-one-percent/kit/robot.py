@@ -180,12 +180,15 @@ class Robot:
             pts = []
             for i in range(sides):
                 a = 2 * pi * i / sides
-                x = (w + grow) * k * cos(a)
-                y = (o + grow) * k * sin(a) + bend(s, a) * k
-                pts.append((x, y))
+                pts.append(((w + grow) * k * cos(a), chin(y0 + o * k * sin(a) + bend(s, a) * k) + grow * k * sin(a)))
             return pts
 
-        across, rows = 24, 5
+        across, rows = 24, 11
+
+        def chin(y):
+            """The lower lip slows down as it nears the chin, and never goes under it."""
+            edge, room = -0.29 * b["head"][1], 0.105 * b["head"][1]
+            return y if y > edge else edge - room * (1 - exp((y - edge) / room))
 
         def cavity(w, o, s):
             pts = []
@@ -194,32 +197,34 @@ class Robot:
                 x = w * k * cos(a)
                 for j in range(rows + 1):
                     v = 2 * j / rows - 1
-                    y = y0 + bend(s, a, v) * k + o * k * sin(a) * v
-                    pts.append(Vector((x, y, self._face_z(x, y) + 0.05)))
+                    y = chin(y0 + bend(s, a, v) * k + o * k * sin(a) * v)
+                    pts.append(Vector((x, y, self._face_z(x, y) + 0.07 * k)))
             return pts
 
         def ring(w, o, s):
             out = []
             for grow, lift in ((0.0, 0.02), (0.03, 0.12), (0.13, 0.14), (0.19, 0.0)):
-                out += [Vector((x, y0 + y, self._face_z(x, y0 + y) + lift * k)) for x, y in outline(w, o, s, grow)]
+                out += [Vector((x, y, self._face_z(x, y) + lift * k)) for x, y in outline(w, o, s, grow)]
             return out
 
-        base = (1.05, 0.10, 0.0)
-        shapes = dict(open=(1.05, 0.94, 0.0), wide=(1.62, 0.10, 0.0), smile=(1.50, 0.10, 0.85), frown=(1.05, 0.10, -0.75))
-        self.mouth = []
+        # A face is round, so width, opening and smile cannot simply be added. Every combination is modelled on the face
+        # and the pose blends the nearest eight.
+        self.grid = ((1.05, 1.55, 2.07), (0.10, 0.31, 0.52, 0.73, 0.94), (-0.75, -0.375, 0.0, 0.425, 0.85))
+        nodes = [(i, j, q) for i in range(3) for j in range(5) for q in range(5)]
+        self.mouth, self.said = [], {}
         fan = [(i * (rows + 1) + j, (i + 1) * (rows + 1) + j, (i + 1) * (rows + 1) + j + 1, i * (rows + 1) + j + 1) for i in range(across) for j in range(rows)]
         quads = [(j * sides + i, j * sides + (i + 1) % sides, (j + 1) * sides + (i + 1) % sides, (j + 1) * sides + i) for j in range(3) for i in range(sides)]
         for label, make, faces, mat in (("mouth", cavity, fan, "mouth"), ("lip", ring, quads, "rubber")):
             mesh = bpy.data.meshes.new(f"{n} {label}")
-            mesh.from_pydata(make(*base), [], faces)
+            mesh.from_pydata(make(1.05, 0.10, 0.0), [], faces)
             o = c.sp.link(f"{n} {label}", mesh, m[mat], g, 0)
             o.shape_key_add(name="Basis", from_mix=False)
-            for key_, values in shapes.items():
-                block = o.shape_key_add(name=key_, from_mix=False)
-                block.slider_min, block.slider_max = -2, 2
-                for v, p in zip(block.data, make(*values)):
+            blocks = {}
+            for node in nodes:
+                block = blocks[node] = o.shape_key_add(name="mouth %d%d%d" % node, from_mix=False)
+                for v, p in zip(block.data, make(*(axis[i] for axis, i in zip(self.grid, node)))):
                     v.co = p
-            self.mouth.append(o.data.shape_keys.key_blocks)
+            self.mouth.append(blocks)
 
     def _hat(self, m, b, n):
         g = self.pivot("hat")
@@ -355,9 +360,20 @@ class Robot:
         o = max(o, gape)
         o *= 1 - 0.38 * min(1, max(0, smile))  # a grin takes room from the shout, or the mouth leaves the face
         smile *= 1 - 0.45 * min(1, o)
+        now = {(): 1.0}
+        for axis, v in zip(self.grid, (1.05 + 0.57 * w + 0.45 * max(0, smile), 0.10 + 0.84 * o, 0.85 * smile if smile > 0 else 0.75 * smile)):
+            v = min(axis[-1], max(axis[0], v))
+            i = max(q for q in range(len(axis) - 1) if axis[q] <= v)
+            u = (v - axis[i]) / (axis[i + 1] - axis[i])
+            now = {(*node, i + d): k * p for node, k in now.items() for d, p in ((0, 1 - u), (1, u)) if p > 1e-6}
         for blocks in self.mouth:
-            for name, v in (("open", o), ("wide", w), ("smile", max(0, smile)), ("frown", max(0, -smile))):
-                c.key(f, blocks[name], "value", v)
+            for node, block in blocks.items():
+                k, before = now.get(node, 0.0), self.said.get(node, 0.0)
+                if k and not before and f > 1:
+                    c.key(f - 1, block, "value", 0.0)
+                if k or before or f == 1:
+                    c.key(f, block, "value", k)
+        self.said = now
         c.dial(f, self.eyes, eyes)
         if charge is not None and hasattr(self, "charge"):
             c.dial(f, self.charge, charge)

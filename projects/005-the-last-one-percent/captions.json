@@ -99,13 +99,13 @@
   {
    "line": "wait",
    "rows": ["Wait."],
-   "y": 1330,
+   "y": 1130,
    "size": 130
   },
   {
    "line": "what",
    "rows": ["What are you *opening?*"],
-   "y": 1340,
+   "y": 1120,
    "size": 114
   },
   {

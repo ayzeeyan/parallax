@@ -69,7 +69,7 @@ class Place:
         lamp = c.group("Bulb", b, (0, 5.4, 4.3))
         c.turned("Socket", [(0, -0.9), (0.42, -0.8), (0.46, 0.1), (0.3, 0.2)], m["copper"], lamp, up=True, sides=28)
         glass, self.bulb = c.glow("Bulb", (1.0, 0.60, 0.22), 0.4)
-        c.turned("Bulb", [(0.30, 0.1), (0.42, 0.4), (0.78, 0.95), (0.84, 1.35), (0.66, 1.85), (0, 2.1)], glass, lamp, up=True, sides=36)
+        c.turned("Bulb", [(0.30, 0.1), (0.34, 0.32), (0.44, 0.55), (0.60, 0.77), *((0.84 * cos(a), 1.26 + 0.84 * sin(a)) for a in [radians(q) for q in range(-34, 86, 8)]), (0, 2.10)], glass, lamp, up=True, sides=36)
         self.pip = Robot(m, "pip", says=cue["says"]["pip"], seed=3)
         self.sweat = c.Sparks(9, 8, (0.45, 0.75, 1.0), 0.11, 0.8)
         self.sparks = c.Sparks(50, 6, size=0.13) if self.whirl else None
