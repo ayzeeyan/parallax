@@ -1,6 +1,6 @@
 # The Last 1% of Your Battery
 
-42.3 s, 19 shots, 19 spoken lines, about 55 words. Everything is said by a character. There is no narrator.
+42.3 s, 19 shots, 19 spoken lines, 62 words. Everything is said by a character. There is no narrator.
 
 **Gus**, foreman, has done this before. **Pip**, on the bicycle, has done it since the last charge. **Dot** and the crew panic.
 

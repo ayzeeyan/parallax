@@ -62,6 +62,7 @@ Visible media must contain no author identifiers. Keep blind review keys private
 - `projects/002-noise-cancellation/` is the second subject. It shows one signal driving picture, graph and sound.
 - `projects/003-how-to-move-on/` is the first comedy. One clock drives one machine through every shot, sound and subtitle.
 - `projects/004-the-department-of-overthinking/` is a one-minute comedy with eleven sets. Each shot has its own `cue.json`, so retiming one gag renders one shot.
+- `projects/005-the-last-one-percent/` is a character comedy. `kit/robot.py` is a reusable articulated cast that speaks, with mouths driven by local voices.
 - Add future productions under `projects/<slug>/`, or one subfolder per shot. See `docs/PRODUCTION.md`.
 - `assets/README.md` covers provenance, rights and large sources.
 - `renders/` contains regenerable scenes, PNGs, logs, plans and timing data.
