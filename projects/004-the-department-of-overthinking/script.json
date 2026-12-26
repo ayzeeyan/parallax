@@ -1,0 +1,98 @@
+{
+ "note": "One take per line. *word* carries sentence stress, _word_ is lightened. sounds replaces the phonemes of a word the voice cannot read.",
+ "voice": {
+  "af_heart": 0.8,
+  "af_bella": 0.2
+ },
+ "sounds": {
+  "okayyy": "oʊkˈeɪː"
+ },
+ "drawl": {"yesterday": [0.36, 0.52]},
+ "lines": [
+  [
+   "never",
+   "This is why you _should_ *never* give an overthinker a one-word reply.",
+   1.06
+  ],
+  [
+   "lockdown",
+   "Somewhere inside their head, an *entire* department just went into lockdown.",
+   1.08
+  ],
+  [
+   "first",
+   "First. Punctuation analysis.",
+   1
+  ],
+  [
+   "period",
+   "A *period*.",
+   0.9
+  ],
+  [
+   "interesting",
+   "Interesting.",
+   0.86
+  ],
+  [
+   "yesterday",
+   "*Yesterday*, it was okayyy.",
+   0.98
+  ],
+  [
+   "today",
+   "*Today*... we're missing two *Y's*.",
+   0.96
+  ],
+  [
+   "archives",
+   "The archives are reopened. Every conversation since *October* is now evidence.",
+   1.06
+  ],
+  [
+   "joke",
+   "That *joke* you made three weeks ago?",
+   1.04
+  ],
+  [
+   "joke2",
+   "We're investigating that _too_.",
+   0.98
+  ],
+  [
+   "seconds",
+   "Within seconds, they've imagined an *argument*, a *breakup*, and a completely different life.",
+   1
+  ],
+  [
+   "sense",
+   "Common sense, has requested permission to speak.",
+   0.96
+  ],
+  [
+   "conclusion",
+   "After an *extensive* investigation the department has reached a conclusion.",
+   1.05
+  ],
+  [
+   "hate",
+   "They *hate* you.",
+   0.92
+  ],
+  [
+   "dinner",
+   "Meanwhile... they were just eating *dinner*.",
+   0.94
+  ],
+  [
+   "home",
+   "Case closed. Everyone can go home.",
+   1
+  ],
+  [
+   "no",
+   "Oh, no.",
+   0.86
+  ]
+ ]
+}

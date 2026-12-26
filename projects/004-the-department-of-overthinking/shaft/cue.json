@@ -1,0 +1,8 @@
+{
+ "set": "shaft",
+ "mode": "arrive",
+ "lens": 26,
+ "lock": 0.55,
+ "drop": [-0.1,2.05],
+ "sign": 2
+}

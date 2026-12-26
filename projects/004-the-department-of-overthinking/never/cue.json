@@ -1,0 +1,7 @@
+{
+ "set": "phone",
+ "mode": "okay",
+ "lens": 62,
+ "buzz": 0,
+ "fall": [2.3,4]
+}

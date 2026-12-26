@@ -1,0 +1,31 @@
+{
+ "fps": 30,
+ "bpm": 120,
+ "seconds": 60,
+ "note": "A beat is 15 frames. Shots: name, start, seconds. Voice starts in film seconds. Everything that moves inside a shot is in its cue.json, in shot seconds, so changing the edit never touches a 3D frame.",
+ "shots": [
+  ["never",0,4],
+  ["shaft",4,3],
+  ["days",7,2],
+  ["scan",9,2],
+  ["dot",11,2.5],
+  ["letters",13.5,4],
+  ["archive",17.5,4.5],
+  ["joke",22,4],
+  ["theatre",26,6],
+  ["sense",32,3],
+  ["slip",35,4],
+  ["chaos",39,2],
+  ["frenzy",41,1],
+  ["press",42,1.5],
+  ["verdict",43.5,3],
+  ["dinner",46.5,4],
+  ["calm",50.5,2.5],
+  ["ask",53,1.5],
+  ["relapse",54.5,1],
+  ["nvm",55.5,1.5],
+  ["quit",57,3]
+ ],
+ "voice": {"never":0.2,"lockdown":4.1,"first":9.05,"period":11.3,"interesting":12.5,"yesterday":13.6,"today":15.7,"archives":17.55,"joke":22.4,"joke2":24.45,"seconds":26.1,"sense":32.15,"conclusion":39.1,"hate":44.2,"dinner":47.4,"home":50.6,"no":53.65},
+ "ride": [[0,0],[13.4,0],[13.6,-3.5],[17.3,-3.5],[17.6,0],[26,0],[26.2,-1.5],[29.8,-1.5],[30.2,0],[50.4,0],[50.55,-6],[52.7,-6],[53,0],[60,0]]
+}

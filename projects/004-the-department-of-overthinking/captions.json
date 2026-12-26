@@ -1,0 +1,375 @@
+{
+ "note": "Docket strips. Rows take the spoken words in order: lead is ivory docket paper, key is a green enamel plate. 'silent' phrases are subtitled but not drawn, because the picture says the same words. The slip, the stamp and the last message are never captioned.",
+ "phrases": [
+  {
+   "line": "never",
+   "y": 1262,
+   "until": 2.36,
+   "rows": [
+    [
+     "lead",
+     "This is why you should"
+    ],
+    [
+     "key",
+     "never give an"
+    ],
+    [
+     "key",
+     "overthinker"
+    ]
+   ]
+  },
+  {
+   "line": "never",
+   "y": 1262,
+   "until": 3.86,
+   "rows": [
+    [
+     "lead",
+     "a"
+    ],
+    [
+     "key",
+     "one-word reply."
+    ]
+   ]
+  },
+  {
+   "line": "lockdown",
+   "y": 140,
+   "until": 5.64,
+   "rows": [
+    [
+     "lead",
+     "Somewhere inside their head,"
+    ]
+   ]
+  },
+  {
+   "line": "lockdown",
+   "y": 140,
+   "until": 8.45,
+   "rows": [
+    [
+     "lead",
+     "an entire department"
+    ],
+    [
+     "lead",
+     "just went into"
+    ],
+    [
+     "key",
+     "lockdown."
+    ]
+   ]
+  },
+  {
+   "line": "first",
+   "y": 175,
+   "until": 10.95,
+   "hold": true,
+   "rows": [
+    [
+     "key",
+     "First."
+    ]
+   ]
+  },
+  {
+   "line": "first",
+   "y": 175,
+   "silent": true,
+   "until": 10.95,
+   "rows": [
+    [
+     "key",
+     "Punctuation analysis."
+    ]
+   ]
+  },
+  {
+   "line": "period",
+   "y": 175,
+   "until": 12.35,
+   "rows": [
+    [
+     "key",
+     "A period."
+    ]
+   ]
+  },
+  {
+   "line": "interesting",
+   "y": 175,
+   "until": 13.4,
+   "rows": [
+    [
+     "key",
+     "Interesting."
+    ]
+   ]
+  },
+  {
+   "line": "yesterday",
+   "y": 175,
+   "until": 15.55,
+   "rows": [
+    [
+     "lead",
+     "Yesterday, it was"
+    ],
+    [
+     "key",
+     "okayyy."
+    ]
+   ]
+  },
+  {
+   "line": "today",
+   "y": 175,
+   "until": 17.4,
+   "rows": [
+    [
+     "lead",
+     "Today... we're missing"
+    ],
+    [
+     "key",
+     "two Y's."
+    ]
+   ]
+  },
+  {
+   "line": "archives",
+   "y": 1215,
+   "until": 19.35,
+   "rows": [
+    [
+     "lead",
+     "The archives are"
+    ],
+    [
+     "key",
+     "reopened."
+    ]
+   ]
+  },
+  {
+   "line": "archives",
+   "y": 1215,
+   "until": 21.95,
+   "rows": [
+    [
+     "lead",
+     "Every conversation"
+    ],
+    [
+     "lead",
+     "since October"
+    ],
+    [
+     "key",
+     "is now evidence."
+    ]
+   ]
+  },
+  {
+   "line": "joke",
+   "y": 135,
+   "until": 24.35,
+   "rows": [
+    [
+     "lead",
+     "That joke you made"
+    ],
+    [
+     "key",
+     "three weeks ago?"
+    ]
+   ]
+  },
+  {
+   "line": "joke2",
+   "y": 135,
+   "until": 25.95,
+   "rows": [
+    [
+     "lead",
+     "We're investigating"
+    ],
+    [
+     "key",
+     "that too."
+    ]
+   ]
+  },
+  {
+   "line": "seconds",
+   "y": 130,
+   "until": 28.62,
+   "rows": [
+    [
+     "lead",
+     "Within seconds, they've imagined"
+    ],
+    [
+     "key",
+     "an argument,"
+    ]
+   ]
+  },
+  {
+   "line": "seconds",
+   "y": 130,
+   "until": 29.46,
+   "rows": [
+    [
+     "key",
+     "a breakup,"
+    ]
+   ]
+  },
+  {
+   "line": "seconds",
+   "y": 125,
+   "until": 31.6,
+   "rows": [
+    [
+     "lead",
+     "and a completely"
+    ],
+    [
+     "lead",
+     "different life."
+    ]
+   ]
+  },
+  {
+   "line": "sense",
+   "y": 175,
+   "until": 34.95,
+   "rows": [
+    [
+     "key",
+     "Common sense,"
+    ],
+    [
+     "lead",
+     "has requested"
+    ],
+    [
+     "lead",
+     "permission to speak."
+    ]
+   ]
+  },
+  {
+   "line": "conclusion",
+   "y": 175,
+   "until": 41,
+   "rows": [
+    [
+     "lead",
+     "After an extensive"
+    ],
+    [
+     "key",
+     "investigation"
+    ]
+   ]
+  },
+  {
+   "line": "conclusion",
+   "y": 175,
+   "until": 43.45,
+   "rows": [
+    [
+     "lead",
+     "the department has reached"
+    ],
+    [
+     "key",
+     "a conclusion."
+    ]
+   ]
+  },
+  {
+   "line": "hate",
+   "y": 175,
+   "silent": true,
+   "until": 46.4,
+   "rows": [
+    [
+     "key",
+     "They hate you."
+    ]
+   ]
+  },
+  {
+   "line": "dinner",
+   "y": 175,
+   "until": 48.28,
+   "rows": [
+    [
+     "lead",
+     "Meanwhile..."
+    ]
+   ]
+  },
+  {
+   "line": "dinner",
+   "y": 175,
+   "until": 50.4,
+   "rows": [
+    [
+     "lead",
+     "they were just"
+    ],
+    [
+     "key",
+     "eating dinner."
+    ]
+   ]
+  },
+  {
+   "line": "home",
+   "y": 175,
+   "until": 51.62,
+   "rows": [
+    [
+     "lead",
+     "Case closed."
+    ]
+   ]
+  },
+  {
+   "line": "home",
+   "y": 175,
+   "until": 52.95,
+   "rows": [
+    [
+     "lead",
+     "Everyone can"
+    ],
+    [
+     "key",
+     "go home."
+    ]
+   ]
+  },
+  {
+   "line": "no",
+   "y": 1262,
+   "until": 54.45,
+   "cut": true,
+   "rows": [
+    [
+     "key",
+     "Oh, no."
+    ]
+   ]
+  }
+ ]
+}
