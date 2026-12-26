@@ -7,7 +7,9 @@ Spec
   phrases: [{"line": id, "slot": "upper", "rows": [["lead", "Your phone sees the world"], ["key", "upside down."]]}]
     Rows use the words of that narration line in order. "key:amber" and "key:cyan" colour a row,
     *word* and _word_ colour one word.
-    Optional: "from" shows the lead row from that film second, "until" ends the phrase,
+    Optional: "wdth" sets a row's letter width, {"1": 80}, "leading" its line height, "hold" lets a phrase stay while the next one arrives,
+    "whole" shows all rows at "from",
+    "from" shows the lead row from that film second, "until" ends the phrase,
     "turn": "over" flips the key row after it is read, "turn": "upright" rights it as it is spoken.
   labels: [{"text", "tone", "anchor", "dy", "from", "to"}] follow points given as {(name, frame): (x, y)}.
 """
@@ -31,7 +33,9 @@ STYLE = dict(
     key=dict(size=132, wdth=108, wght=800, leading=0.98),
     label=dict(size=48, wdth=114, wght=720),
     focus=0.20, blur=13, split=15, leave=0.13,
+    reveal="rack",
 )  # fmt: skip
+CLEAN = dict(STYLE, reveal="clean", focus=0.15, rise=12)  # from Production 002: sharp words that settle, no blur
 
 
 def smooth(t):
@@ -117,6 +121,8 @@ def layout(spec, starts, words, type_, style=STYLE, end=None):
         for kind, text in phrase["rows"]:
             role, _, tone = kind.partition(":")
             look, room = dict(style[role]), style["right"] - style["left"]
+            look["wdth"] = phrase.get("wdth", {}).get(str(len(rows)), look["wdth"])
+            look["leading"] = phrase.get("leading", {}).get(str(len(rows)), look["leading"])
             while type_(**look).getlength(re.sub(r"[*_]", "", text)) > room:
                 look["size"] -= 2
             font, x, row = type_(**look), style["left"], []
@@ -137,14 +143,14 @@ def layout(spec, starts, words, type_, style=STYLE, end=None):
             top += round(look["size"] * look["leading"])
         items = [i for r in rows for i in r["items"]]
         if "from" in phrase:
-            for i in rows[0]["items"]:
+            for i in items if phrase.get("whole") else rows[0]["items"]:
                 i["on"] = phrase["from"]
         blocks.append(dict(phrase=phrase, rows=rows, on=items[0]["on"], said=items[-1]["off"]))
     for line, n in used.items():
         if n != len(words[line]["heard"]):
             raise ValueError(f"{line}: {len(words[line]['heard']) - n} spoken words have no caption")
     for a, b in zip(blocks, [*blocks[1:], None]):
-        limit = b["on"] - 0.03 if b else (end or 1e9)
+        limit = b["on"] - 0.03 if b and not a["phrase"].get("hold") else (end or 1e9)
         a["off"] = min(a["phrase"].get("until", a["said"] + 0.75), limit)
     return blocks
 
@@ -188,7 +194,9 @@ def draw(canvas, block, t, style=STYLE):
             continue
         for i in row["items"]:
             focus = smooth((t - i["on"] + 0.06) / style["focus"])
-            if focus > 0.01:
+            if focus > 0.01 and style["reveal"] == "clean":
+                paste(canvas, i["word"].draw(1, focus * leave), i["x"] - Word.PAD, i["y"] - Word.PAD + style["rise"] * (1 - focus))
+            elif focus > 0.01:
                 paste(canvas, i["word"].draw(focus, leave), i["x"] - Word.PAD, i["y"] - Word.PAD)
 
 
