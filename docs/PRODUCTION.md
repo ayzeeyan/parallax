@@ -91,6 +91,10 @@ Add `projects/<slug>/project.json` and `scene.py`. The same pair is supported di
 
 Keep IDs unique, with lowercase letters, digits and hyphens. Use `inputs` for any external source modules, assets or baked cache files relative to the repository root. List files individually. Local Python files are included automatically. Supply a `build(scene, job)` function that assigns the active camera, creates the original geometry and lights, and animates the entire timeline using job["count"], job["fps"], job["seed"] and job["variant"]. See the [study](../benchmarks/000-environment/scene.py). Keep simulation preparation separate and make each rendered frame resolvable from immutable baked state. No simulation cache manager is installed.
 
+## Storage
+
+A 40 s Short at `cinema` writes about 13 GB of 16-bit frames, 3 GB of previews and up to 3 GB of scene bundles. Each superseded version adds the same again. Renders stop before starting if they would leave under 20 GB free. See [storage-management](../.skills/storage-management/SKILL.md) for reports, forecasts, masters and cleanup, and the [Phase 0F report](../reports/PHASE-00F-REPORT.md) for measurements. New productions count as `active` until `config/storage.json` says otherwise.
+
 ## Tests
 
 ```powershell

@@ -11,5 +11,6 @@ Open only the relevant files. These paths work without automatic discovery.
 | Caption, grade, score and mix an episode in the channel style | [channel-identity](channel-identity/SKILL.md) |
 | Convert, encode and verify SDR media | [ffmpeg-production](ffmpeg-production/SKILL.md) |
 | Review rendered work at multiple scales | [visual-inspection](visual-inspection/SKILL.md) |
+| Forecast, archive or clean up disk space | [storage-management](storage-management/SKILL.md) |
 | Measure devices and set a time budget | [performance-optimization](performance-optimization/SKILL.md) |
 | Share changes, isolate benchmarks or hand off | [multi-model-collaboration](multi-model-collaboration/SKILL.md) |

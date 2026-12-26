@@ -65,7 +65,8 @@ Visible media must contain no author identifiers. Keep blind review keys private
 - Add future productions under `projects/<slug>/`, or one subfolder per shot. See `docs/PRODUCTION.md`.
 - `assets/README.md` covers provenance, rights and large sources.
 - `renders/` contains regenerable scenes, PNGs, logs, plans and timing data.
-- `previews/` contains visual checks. `exports/` contains encoded media.
+- `previews/` contains visual checks. `exports/` contains encoded media. `masters/` holds verified archives of approved frames.
+- `config/storage.json` sets budgets, production states and preserved paths. `studio/storage.py` applies them.
 - `reports/generated/` holds machine results. Commit concise handoffs in `reports/`.
 
 ## Commands from the root
@@ -83,6 +84,9 @@ python studio.py export 000
 python studio.py render optical --engine prism --profile cinema --resume
 python studio.py render optical --engine prism --profile swift --workload eco --resume
 python studio.py benchmark
+python studio.py storage report
+python studio.py storage estimate 004
+python studio.py storage cleanup --plan balanced
 python -m unittest discover -s tests -v
 ```
 
@@ -93,6 +97,15 @@ Use `--device oneapi` on the verified Intel machine or `--device cpu` for fallba
 Use `--engine eevee` alone for rasterization. Avoid concurrent renders here.
 Frames start at 1. Both endpoints are included. Reuse only verified matching frames.
 Consult `docs/ENVIRONMENT.md` and `docs/BENCHMARKS.md` for measured limits.
+
+## Storage
+
+Follow `.skills/storage-management/SKILL.md`. Budgets are 2 GB retained per Short, 15 GB working and 45 GB for the studio.
+Run `storage estimate` before a production and `storage report` at handoff. Report both totals.
+Commit scene source before long renders. Uncommitted versions leave frames nobody can recreate.
+Preview timing at `preview`. Render `cinema` once the shot is settled, one shot at a time.
+Cleanup and archive are dry runs by default. Use `--execute` only after the owner approves that plan.
+Never delete render folders, bundles or links by hand. Only the owner marks a production `approved`.
 
 ## Build and review
 

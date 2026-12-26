@@ -16,8 +16,10 @@ Productions 001, 001B, 002, 003 and 004 are finished and await human playback. 0
 
 **Showcase** — `projects/optical`, 14 s. `benchmarks/phase00d` is the frozen Opus film re-rendered for comparison. The [Phase 0E report](../reports/PHASE-00E-REPORT.md) lists current media, timings, commands and limits. [Phase 0D](../reports/PHASE-00D-REPORT.md) introduced the renderer.
 
-**Verified** — 62 tests with integration on. Original Cycles job keys are unchanged. Earlier results are in [Phase 0A](../reports/PHASE-00A-REPORT.md), [Phase 0C](../reports/PHASE-00C-PERFORMANCE.md) and [timings](BENCHMARKS.md).
+**Storage** — Phase 0F measured 146.7 GB on disk, 232.8 GB as Explorer counts it. `python studio.py storage` audits, forecasts, archives and plans cleanup. Nothing has been deleted. The owner has yet to choose a plan. [Report](../reports/PHASE-00F-REPORT.md).
+
+**Verified** — 77 tests with integration on. Original Cycles job keys are unchanged. Earlier results are in [Phase 0A](../reports/PHASE-00A-REPORT.md), [Phase 0C](../reports/PHASE-00C-PERFORMANCE.md) and [timings](BENCHMARKS.md).
 
 **Limits** — One GPU job at a time. Area lights only, no volumes or subsurface. Slight shimmer remains in fast blurred glass and on the gold wires. Master resolution and uploads are untested. Sound was measured but not heard.
 
-**Next** — Await a new assignment. Watch 001B, 002, 003 and 004 on a phone with and without sound, then decide on the voice and publishing.
+**Next** — Choose a cleanup plan. Await a new assignment. Watch 001B, 002, 003 and 004 on a phone with and without sound, then decide on the voice and publishing.
