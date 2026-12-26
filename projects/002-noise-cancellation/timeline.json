@@ -1,0 +1,11 @@
+{
+ "fps": 30,
+ "bpm": 100,
+ "seconds": 39.6,
+ "note": "Every cut falls on a beat, 18 frames apart. Shots: name, start, seconds. Voice starts in seconds. Editing voice never touches a 3D frame.",
+ "shots": [["in", 0, 4.8], ["port", 4.8, 6.6], ["inside", 11.4, 7.2], ["ear", 18.6, 14.4], ["out", 33.0, 6.6]],
+ "voice": {
+  "silence": 0.2, "air": 5.15, "mic": 8.2, "chip": 11.85, "push": 16.05, "alone": 20.45, "together": 23.4, "barely": 25.95,
+  "engine": 28.1, "clap": 30.25, "slips": 31.5, "left": 33.75, "met": 35.55
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "note": "Other last lines over the same footage. The film uses neither. python post/endings.py makes the previews.",
+ "made-it": {
+  "lines": [
+   [
+    "that",
+    "This silence?",
+    0.88
+   ],
+   [
+    "made",
+    "Your headphones *made* it.",
+    0.88
+   ]
+  ],
+  "voice": {
+   "that": 34.1,
+   "made": 35.55
+  },
+  "phrases": [
+   {
+    "line": "that",
+    "y": 225,
+    "rows": [
+     [
+      "lead",
+      "This"
+     ],
+     [
+      "key",
+      "silence?"
+     ]
+    ],
+    "hold": true,
+    "until": 38.5
+   },
+   {
+    "line": "made",
+    "y": 470,
+    "rows": [
+     [
+      "lead",
+      "Your headphones"
+     ],
+     [
+      "key:cyan",
+      "made it."
+     ]
+    ],
+    "until": 38.5
+   }
+  ]
+ },
+ "the-moment-it-stops": {
+  "lines": [
+   [
+    "left",
+    "The rumble never *left*.",
+    0.9
+   ],
+   [
+    "stops",
+    "And the moment its *opposite* stops...",
+    0.92
+   ]
+  ],
+  "voice": {
+   "left": 33.75,
+   "stops": 36.15
+  },
+  "phrases": [
+   {
+    "line": "left",
+    "y": 225,
+    "rows": [
+     [
+      "lead",
+      "The rumble"
+     ],
+     [
+      "key:amber",
+      "never left."
+     ]
+    ],
+    "hold": true,
+    "until": 38.5
+   },
+   {
+    "line": "stops",
+    "y": 470,
+    "rows": [
+     [
+      "lead",
+      "And the moment"
+     ],
+     [
+      "key:cyan",
+      "its opposite stops."
+     ]
+    ],
+    "until": 38.5
+   }
+  ]
+ }
+}

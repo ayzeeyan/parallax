@@ -1,0 +1,23 @@
+{
+ "id": "p002-out",
+ "title": "P002 shot 5: back out",
+ "seconds": 6.6,
+ "fps": 30,
+ "seed": 11,
+ "variants": [
+  "film"
+ ],
+ "inputs": [
+  "projects/002-noise-cancellation/kit/air.py",
+  "projects/002-noise-cancellation/kit/drone.py",
+  "projects/002-noise-cancellation/kit/headset.py",
+  "projects/002-noise-cancellation/kit/room.py",
+  "projects/001-your-phone-sees-upside-down/kit/stage.py",
+  "benchmarks/001-optical-assembly/opus/optics.py",
+  "benchmarks/001-optical-assembly/opus/picture.py",
+  "benchmarks/001-optical-assembly/opus/prescription.json",
+  "benchmarks/001-optical-assembly/opus/scene.py",
+  "benchmarks/001-optical-assembly/opus/shading.py",
+  "benchmarks/001-optical-assembly/opus/shapes.py"
+ ]
+}

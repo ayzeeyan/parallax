@@ -1,0 +1,266 @@
+{
+ "note": "Rows take the spoken words in order. See studio/captions.py for every option. Times are film seconds. Amber is the noise, cyan the copy.",
+ "phrases": [
+  {
+   "line": "silence",
+   "from": -1,
+   "y": 250,
+   "rows": [
+    [
+     "lead",
+     "To silence"
+    ],
+    [
+     "key:amber",
+     "this noise,"
+    ]
+   ],
+   "until": 1.8,
+   "whole": true
+  },
+  {
+   "line": "silence",
+   "y": 250,
+   "rows": [
+    [
+     "lead",
+     "your headphones make"
+    ],
+    [
+     "key:cyan",
+     "another one."
+    ]
+   ],
+   "until": 4.7
+  },
+  {
+   "line": "air",
+   "y": 250,
+   "rows": [
+    [
+     "lead",
+     "Sound is just air."
+    ],
+    [
+     "key",
+     "Squeezing,"
+    ],
+    [
+     "key",
+     "and stretching."
+    ]
+   ],
+   "wdth": {
+    "1": 76,
+    "2": 122
+   },
+   "until": 8.05,
+   "leading": {
+    "1": 1.13
+   }
+  },
+  {
+   "line": "mic",
+   "y": 250,
+   "rows": [
+    [
+     "lead",
+     "A tiny microphone"
+    ],
+    [
+     "lead",
+     "on the outside"
+    ],
+    [
+     "key:amber",
+     "hears it coming."
+    ]
+   ],
+   "until": 11.35
+  },
+  {
+   "line": "chip",
+   "y": 250,
+   "rows": [
+    [
+     "lead",
+     "Microseconds later,"
+    ],
+    [
+     "lead",
+     "a chip has built its"
+    ],
+    [
+     "key:cyan",
+     "mirror image."
+    ]
+   ],
+   "until": 15.9
+  },
+  {
+   "line": "push",
+   "y": 200,
+   "leading": {"1": 1.2},
+   "rows": [
+    [
+     "lead",
+     "Every"
+    ],
+    [
+     "key:amber",
+     "push,"
+    ],
+    [
+     "lead",
+     "becomes a"
+    ],
+    [
+     "key:cyan",
+     "pull."
+    ]
+   ],
+   "until": 18.5
+  },
+  {
+   "line": "alone",
+   "y": 210,
+   "rows": [
+    [
+     "lead",
+     "On its own, it sounds"
+    ],
+    [
+     "key:cyan",
+     "exactly the same."
+    ]
+   ],
+   "until": 23.3
+  },
+  {
+   "line": "together",
+   "y": 210,
+   "rows": [
+    [
+     "lead",
+     "But"
+    ],
+    [
+     "key",
+     "together."
+    ]
+   ],
+   "until": 25.7
+  },
+  {
+   "line": "barely",
+   "y": 210,
+   "rows": [
+    [
+     "lead",
+     "The air"
+    ],
+    [
+     "key",
+     "barely moves."
+    ]
+   ],
+   "until": 27.9
+  },
+  {
+   "line": "engine",
+   "y": 210,
+   "rows": [
+    [
+     "lead",
+     "A steady engine"
+    ],
+    [
+     "key",
+     "is easy to match."
+    ]
+   ],
+   "until": 30.1
+  },
+  {
+   "line": "clap",
+   "y": 210,
+   "rows": [
+    [
+     "lead",
+     "A sudden"
+    ],
+    [
+     "key:amber",
+     "clap?"
+    ]
+   ]
+  },
+  {
+   "line": "slips",
+   "y": 210,
+   "rows": [
+    [
+     "lead",
+     "Slips"
+    ],
+    [
+     "key:amber",
+     "right through."
+    ]
+   ],
+   "until": 32.9
+  },
+  {
+   "line": "left",
+   "y": 225,
+   "rows": [
+    [
+     "lead",
+     "The rumble"
+    ],
+    [
+     "key:amber",
+     "never left."
+    ]
+   ],
+   "until": 38.5,
+   "hold": true
+  },
+  {
+   "line": "met",
+   "y": 470,
+   "rows": [
+    [
+     "lead",
+     "It just met"
+    ],
+    [
+     "key:cyan",
+     "its opposite."
+    ]
+   ],
+   "until": 38.5
+  }
+ ],
+ "labels": {
+  "shot": "ear",
+  "items": [
+   {
+    "text": "YOUR EAR",
+    "tone": "plain",
+    "anchor": "ear",
+    "dy": 130,
+    "from": 18.95,
+    "to": 20.15
+   },
+   {
+    "text": "SPEAKER",
+    "tone": "cyan",
+    "anchor": "driver",
+    "dy": -95,
+    "from": 20.75,
+    "to": 23.2
+   }
+  ]
+ }
+}
