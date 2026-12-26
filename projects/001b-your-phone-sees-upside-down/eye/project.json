@@ -1,0 +1,25 @@
+{
+ "id": "p001b-eye",
+ "title": "P001B shot 6: closer, with room for the last line",
+ "seconds": 7.2,
+ "fps": 30,
+ "seed": 7,
+ "variants": [
+  "film"
+ ],
+ "inputs": [
+  "projects/001b-your-phone-sees-upside-down/kit/original.py",
+  "projects/001-your-phone-sees-upside-down/eye/scene.py",
+  "projects/001-your-phone-sees-upside-down/kit/coast.py",
+  "projects/001b-your-phone-sees-upside-down/kit/warp.py",
+  "projects/001-your-phone-sees-upside-down/kit/stage.py",
+  "projects/001-your-phone-sees-upside-down/assets/photo.png",
+  "benchmarks/001-optical-assembly/opus/optics.py",
+  "benchmarks/001-optical-assembly/opus/picture.py",
+  "benchmarks/001-optical-assembly/opus/prescription.json",
+  "benchmarks/001-optical-assembly/opus/scene.py",
+  "benchmarks/001-optical-assembly/opus/shading.py",
+  "benchmarks/001-optical-assembly/opus/shapes.py",
+  "projects/001b-your-phone-sees-upside-down/kit/clock.json"
+ ]
+}

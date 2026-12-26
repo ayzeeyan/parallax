@@ -1,0 +1,21 @@
+{
+ "id": "p001b-path",
+ "title": "P001B shot 3: two paths in one frame",
+ "seconds": 10.8,
+ "fps": 30,
+ "seed": 7,
+ "variants": [
+  "film"
+ ],
+ "inputs": [
+  "projects/001-your-phone-sees-upside-down/kit/coast.py",
+  "projects/001-your-phone-sees-upside-down/kit/stage.py",
+  "projects/001-your-phone-sees-upside-down/assets/photo.png",
+  "benchmarks/001-optical-assembly/opus/optics.py",
+  "benchmarks/001-optical-assembly/opus/picture.py",
+  "benchmarks/001-optical-assembly/opus/prescription.json",
+  "benchmarks/001-optical-assembly/opus/scene.py",
+  "benchmarks/001-optical-assembly/opus/shading.py",
+  "benchmarks/001-optical-assembly/opus/shapes.py"
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "note": "One take per line. *word* carries the sentence stress, the other words are lightened. Alignment comes from the finished audio.",
+ "voice": {
+  "am_fenrir": 0.65,
+  "am_michael": 0.35
+ },
+ "lines": [
+  [
+   "sees",
+   "Your phone sees the world *upside* *down*.",
+   1
+  ],
+  [
+   "normal",
+   "So why do your photos look *normal*?",
+   0.98
+  ],
+  [
+   "follow",
+   "*Follow* the *light*.",
+   0.9
+  ],
+  [
+   "top",
+   "Light from the *top* comes in heading *down*... so it lands at the *bottom*.",
+   1
+  ],
+  [
+   "bottom",
+   "Light from the *bottom*... lands at the *top*.",
+   0.98
+  ],
+  [
+   "cross",
+   "The paths *cross*... and the whole picture *flips*.",
+   0.98
+  ],
+  [
+   "records",
+   "The sensor *records* it upside *down*.",
+   1.02
+  ],
+  [
+   "turns",
+   "Then your phone just... *turns* it *back*.",
+   1
+  ],
+  [
+   "eyes",
+   "Your *eyes* do it too.",
+   0.92
+  ],
+  [
+   "now",
+   "Right now, inside your *eye*, *this* video is upside *down*.",
+   0.97
+  ],
+  [
+   "brain",
+   "Your *brain* just never *mentioned* it.",
+   0.95
+  ]
+ ]
+}

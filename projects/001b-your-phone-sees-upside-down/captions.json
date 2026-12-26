@@ -1,0 +1,246 @@
+{
+ "note": "Rows take the spoken words in order. See studio/captions.py for every option. Times are film seconds.",
+ "phrases": [
+  {
+   "line": "sees",
+   "from": -1,
+   "rows": [
+    [
+     "lead",
+     "Your phone sees the world"
+    ],
+    [
+     "key",
+     "upside down."
+    ]
+   ],
+   "until": 2.62
+  },
+  {
+   "line": "normal",
+   "slot": "lower",
+   "rows": [
+    [
+     "lead",
+     "So why do your photos look"
+    ],
+    [
+     "key",
+     "normal?"
+    ]
+   ],
+   "until": 5.6
+  },
+  {
+   "line": "follow",
+   "slot": "lower",
+   "rows": [
+    [
+     "key",
+     "Follow"
+    ],
+    [
+     "key:amber",
+     "the light."
+    ]
+   ],
+   "until": 8.1,
+   "y": 1250
+  },
+  {
+   "line": "top",
+   "y": 240,
+   "rows": [
+    [
+     "lead",
+     "Light from the *top*"
+    ],
+    [
+     "lead",
+     "comes in"
+    ],
+    [
+     "key:amber",
+     "heading down,"
+    ]
+   ]
+  },
+  {
+   "line": "top",
+   "rows": [
+    [
+     "lead",
+     "so it lands at the"
+    ],
+    [
+     "key:amber",
+     "bottom."
+    ]
+   ],
+   "until": 14.2
+  },
+  {
+   "line": "bottom",
+   "y": 240,
+   "rows": [
+    [
+     "lead",
+     "Light from the _bottom,_"
+    ],
+    [
+     "lead",
+     "lands at the"
+    ],
+    [
+     "key:cyan",
+     "top."
+    ]
+   ]
+  },
+  {
+   "line": "cross",
+   "y": 185,
+   "rows": [
+    [
+     "lead",
+     "The paths cross,"
+    ],
+    [
+     "lead",
+     "and the whole picture"
+    ],
+    [
+     "key",
+     "flips."
+    ]
+   ],
+   "turn": "over"
+  },
+  {
+   "line": "records",
+   "rows": [
+    [
+     "lead",
+     "The sensor records it"
+    ],
+    [
+     "key",
+     "upside down."
+    ]
+   ],
+   "until": 21.5
+  },
+  {
+   "line": "turns",
+   "rows": [
+    [
+     "lead",
+     "Then your phone just"
+    ],
+    [
+     "key",
+     "turns it back."
+    ]
+   ],
+   "turn": "upright",
+   "until": 24.55,
+   "y": 290
+  },
+  {
+   "line": "eyes",
+   "rows": [
+    [
+     "lead",
+     "Your eyes"
+    ],
+    [
+     "key",
+     "do it too."
+    ]
+   ],
+   "until": 28.45
+  },
+  {
+   "line": "now",
+   "rows": [
+    [
+     "lead",
+     "Right now,"
+    ],
+    [
+     "key",
+     "inside your eye,"
+    ]
+   ]
+  },
+  {
+   "line": "now",
+   "rows": [
+    [
+     "lead",
+     "this video is"
+    ],
+    [
+     "key",
+     "upside down."
+    ]
+   ]
+  },
+  {
+   "line": "brain",
+   "rows": [
+    [
+     "lead",
+     "Your brain just"
+    ],
+    [
+     "key",
+     "never"
+    ],
+    [
+     "key",
+     "mentioned it."
+    ]
+   ],
+   "until": 33.5,
+   "y": 225
+  }
+ ],
+ "labels": {
+  "shot": "path",
+  "items": [
+   {
+    "text": "TOP",
+    "tone": "amber",
+    "anchor": "lamp",
+    "dy": -150,
+    "from": 14.7,
+    "to": 17.75
+   },
+   {
+    "text": "TOP",
+    "tone": "amber",
+    "anchor": "lamp-image",
+    "dy": 210,
+    "from": 15,
+    "to": 17.75
+   },
+   {
+    "text": "BOTTOM",
+    "tone": "cyan",
+    "anchor": "shore",
+    "dy": 170,
+    "from": 14.75,
+    "to": 17.75
+   },
+   {
+    "text": "BOTTOM",
+    "tone": "cyan",
+    "anchor": "shore-image",
+    "dy": -190,
+    "from": 15.75,
+    "to": 17.75
+   }
+  ]
+ }
+}

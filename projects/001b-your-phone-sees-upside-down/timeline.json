@@ -1,0 +1,31 @@
+{
+ "fps": 30,
+ "bpm": 100,
+ "seconds": 33.6,
+ "note": "Every cut falls on a beat, 18 frames apart. Voice starts in seconds. Editing this file never touches a 3D frame. reuse: start offset, then the hold to hurry through as from, to, seconds saved.",
+ "shots": [
+  ["chip", "render", 0, 3.6],
+  ["world", "reuse", 3.6, 4.8],
+  ["path", "render", 8.4, 10.8],
+  ["pixels", "render", 19.2, 5.4],
+  ["home", "reuse", 24.6, 1.8],
+  ["eye", "render", 26.4, 7.2]
+ ],
+ "voice": {
+  "sees": 0.12,
+  "normal": 2.8,
+  "follow": 6.75,
+  "top": 10,
+  "bottom": 14.25,
+  "cross": 16.6,
+  "records": 19.35,
+  "turns": 21.65,
+  "eyes": 26.75,
+  "now": 28.6,
+  "brain": 31.65
+ },
+ "reuse": {
+  "world": [0, 1.2, 2.4, 0.9],
+  "home": [0.1, 0, 1, 0]
+ }
+}
