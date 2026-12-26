@@ -27,6 +27,9 @@ def parser():
     commands.add_parser("benchmark", help="time three preview frames on CPU, oneAPI and EEVEE")
     commands.add_parser("pause", help="hold a running Prism render after its current frame")
     commands.add_parser("unpause", help="let a paused Prism render continue")
+    from studio import storage
+
+    storage.add_parser(commands)
     for action, help_text in [
         ("build", "save an editable scene without rendering"),
         ("render", "render lossless PNGs"),
@@ -168,6 +171,10 @@ def main(argv=None):
         return prism.pause(args.command == "pause")
     if args.command == "benchmark":
         return benchmark()
+    if args.command == "storage":
+        from studio import storage
+
+        return storage.run(args)
     job = settings(args)
     frames = selection(job["count"], args.frame, args.frames)
     if args.command == "build":

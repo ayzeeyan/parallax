@@ -263,6 +263,9 @@ def _render(job, frames, resume, save, build_only, retries, workload):
     if not todo and not save:
         print(f"All {len(frames)} frames verified in {folder}")
         return
+    from studio import storage
+
+    storage.preflight(job, len(todo))
     run = uuid.uuid4().hex[:10]
     plan = folder / f"job-{run}.json"
     started = time.perf_counter()
