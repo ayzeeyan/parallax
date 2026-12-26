@@ -8,6 +8,7 @@ Open only the relevant files. These paths work without automatic discovery.
 | Script and debug a Blender scene | [blender-production](blender-production/SKILL.md) |
 | Author and render finished shots with the fast path tracer | [prism-rendering](prism-rendering/SKILL.md) |
 | Plan, render or repair a sequence | [rendering](rendering/SKILL.md) |
+| Caption, grade, score and mix an episode in the channel style | [channel-identity](channel-identity/SKILL.md) |
 | Convert, encode and verify SDR media | [ffmpeg-production](ffmpeg-production/SKILL.md) |
 | Review rendered work at multiple scales | [visual-inspection](visual-inspection/SKILL.md) |
 | Measure devices and set a time budget | [performance-optimization](performance-optimization/SKILL.md) |

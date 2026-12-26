@@ -27,6 +27,8 @@ TO_709 = (
     "rangein=full:matrix=709:transfer=709:primaries=709:range=limited:"
     "dither=error_diffusion,format=yuv420p"
 )
+# Phones and browsers show Rec.709 code values as they are. This keeps display values unchanged, so blacks stay black there.
+TO_WEB = TO_709.replace("transferin=iec61966-2-1", "transferin=709")
 TO_SRGB = (
     "zscale=matrixin=709:transferin=709:primariesin=709:rangein=limited:"
     "matrix=gbr:transfer=iec61966-2-1:primaries=709:range=full,format=gbrp,format=rgb24"
