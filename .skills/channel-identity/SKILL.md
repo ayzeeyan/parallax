@@ -15,7 +15,8 @@ Keep voice starts and shots in `timeline.json`, and scene timing in a separate f
 
 - Mona Sans (SIL OFL 1.1). A quiet lead line at 66 px and one key line up to 132 px, left aligned in x 84–876.
 - Slots: `upper` starts at y 300, `lower` at 1250. Move a phrase with `y` when it would cover the mechanism.
-- Words rack into focus as they are spoken. Plain key words arrive as an amber and a cyan view that become one.
+- Prefer `captions.CLEAN`, from Production 002: words arrive sharp and settle. The default `STYLE` racks them into focus, as in 001B.
+- `hold` keeps a phrase while the next arrives. `wdth` and `leading` tune single rows.
 - Amber and cyan text only names the matching light path, or that episode's two opposing things.
 - `turn` flips a word when the subject flips. Use it once or twice in a film, never as decoration.
 - Phrases must use every spoken word in order. A mismatch stops the build.
@@ -34,5 +35,7 @@ Inspect encoded frames with a plain decode, because that is what viewers see.
 - Tie notes to picture events. Give the main discovery one bar where the harmony opens.
 - `duck` clears 350 Hz to 5 kHz under speech. Aim for at least 6 dB of clearance per line in `post/check_sound.py`.
 - Master at -14 LUFS with the encoded true peak below -1 dBTP. Measure again after AAC.
+- When sound is the subject, build picture and sound from one function. See `kit/drone.py` in Production 002.
+- Plan silence. Continuous narration left 001B with a loudness range of 1.4 LU.
 
 These checks are measurements. Nobody has judged the sound or the motion by ear or eye until a person plays the film.
