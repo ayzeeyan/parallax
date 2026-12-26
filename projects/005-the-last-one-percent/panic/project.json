@@ -1,0 +1,29 @@
+{
+ "id": "p005-panic",
+ "title": "P005 panic",
+ "seconds": 1.9,
+ "fps": 30,
+ "seed": 5,
+ "variants": [
+  "film"
+ ],
+ "inputs": [
+  "projects/005-the-last-one-percent/kit/place_deck.py",
+  "projects/005-the-last-one-percent/panic/cue.json",
+  "projects/005-the-last-one-percent/voice/panic.json",
+  "projects/005-the-last-one-percent/kit/cell.py",
+  "projects/005-the-last-one-percent/kit/robot.py",
+  "projects/005-the-last-one-percent/kit/film.py",
+  "projects/004-the-department-of-overthinking/kit/world.py",
+  "projects/004-the-department-of-overthinking/kit/motion.py",
+  "projects/004-the-department-of-overthinking/assets/MachineSans.ttf",
+  "projects/004-the-department-of-overthinking/assets/DocketSans.ttf",
+  "projects/001-your-phone-sees-upside-down/kit/stage.py",
+  "benchmarks/001-optical-assembly/opus/optics.py",
+  "benchmarks/001-optical-assembly/opus/picture.py",
+  "benchmarks/001-optical-assembly/opus/prescription.json",
+  "benchmarks/001-optical-assembly/opus/scene.py",
+  "benchmarks/001-optical-assembly/opus/shading.py",
+  "benchmarks/001-optical-assembly/opus/shapes.py"
+ ]
+}

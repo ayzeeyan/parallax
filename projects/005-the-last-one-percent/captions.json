@@ -1,0 +1,126 @@
+{
+ "note": "One phrase per spoken line, in order. rows must use every spoken word. *word* is safety yellow. y is the top of the first row, size the first row's height in pixels, tilt is for shouting. who: gus or pip.",
+ "phrases": [
+  {
+   "line": "on",
+   "rows": ["Oh, come *ON!*"],
+   "y": 205,
+   "size": 158,
+   "tilt": -2.5
+  },
+  {
+   "line": "one",
+   "rows": ["We're at *ONE percent!*"],
+   "y": 235,
+   "size": 118
+  },
+  {
+   "line": "dying",
+   "rows": ["The phone", "is *dying.*"],
+   "y": 690,
+   "size": 128
+  },
+  {
+   "line": "panic",
+   "rows": ["Nobody *panic.*"],
+   "y": 300,
+   "size": 140
+  },
+  {
+   "line": "bright",
+   "rows": ["*Brightness!* Minimum!"],
+   "y": 1400,
+   "size": 118,
+   "tilt": -2
+  },
+  {
+   "line": "bit",
+   "rows": ["Little bit up."],
+   "y": 1310,
+   "size": 104
+  },
+  {
+   "line": "apps",
+   "rows": ["Background apps?"],
+   "y": 300,
+   "size": 124
+  },
+  {
+   "line": "gone1",
+   "rows": ["*Gone.*"],
+   "y": 450,
+   "size": 170
+  },
+  {
+   "line": "gone2",
+   "rows": ["*Gone.*"],
+   "y": 330,
+   "size": 190
+  },
+  {
+   "line": "keep",
+   "rows": ["How long can you", "*keep that up?*"],
+   "y": 225,
+   "size": 118,
+   "off": 1.72
+  },
+  {
+   "line": "day",
+   "rows": ["What *day* is it?"],
+   "y": 1360,
+   "size": 120,
+   "who": "pip"
+  },
+  {
+   "line": "charger",
+   "rows": ["Is that...", "a *charger?*"],
+   "y": 215,
+   "size": 124,
+   "who": "pip"
+  },
+  {
+   "line": "beauty",
+   "rows": ["It's *beautiful.*"],
+   "y": 300,
+   "size": 132
+  },
+  {
+   "line": "okay",
+   "rows": ["Okay."],
+   "y": 300,
+   "size": 124
+  },
+  {
+   "line": "work",
+   "rows": ["We can *work* with that."],
+   "y": 300,
+   "size": 112
+  },
+  {
+   "line": "wait",
+   "rows": ["Wait."],
+   "y": 1330,
+   "size": 130
+  },
+  {
+   "line": "what",
+   "rows": ["What are you *opening?*"],
+   "y": 1340,
+   "size": 114
+  },
+  {
+   "line": "no",
+   "rows": ["No. No, no, no,", "*no, no, no!*"],
+   "y": 1270,
+   "size": 150,
+   "tilt": -3
+  },
+  {
+   "line": "hate",
+   "rows": ["I hate this job."],
+   "y": 420,
+   "size": 104,
+   "hold": 9
+  }
+ ]
+}

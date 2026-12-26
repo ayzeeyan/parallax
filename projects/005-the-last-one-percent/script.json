@@ -1,0 +1,223 @@
+{
+ "note": "Every line belongs to a character. *word* carries stress, _word_ gives its stress away. voice names a blend, speed is Kokoro's, lift is semitones by resampling. extras are crowd sounds, never captioned unless the captions name them.",
+ "voices": {
+  "shout": {
+   "am_michael": 0.45,
+   "am_fenrir": 0.55
+  },
+  "gus": {
+   "am_michael": 0.7,
+   "am_onyx": 0.3
+  },
+  "pip": {
+   "af_sky": 0.5,
+   "af_aoede": 0.5
+  },
+  "dot": {
+   "af_bella": 0.6,
+   "bf_emma": 0.4
+  },
+  "crowd1": {
+   "am_puck": 1
+  },
+  "crowd2": {
+   "bf_lily": 1
+  },
+  "crowd3": {
+   "am_liam": 1
+  }
+ },
+ "lines": [
+  [
+   "on",
+   "shout",
+   "Oh, *come* *ON!*",
+   0.95,
+   1
+  ],
+  [
+   "one",
+   "shout",
+   "We're at *ONE* percent!",
+   1.08,
+   1
+  ],
+  [
+   "dying",
+   "gus",
+   "The phone is dying.",
+   1.02,
+   0
+  ],
+  [
+   "panic",
+   "gus",
+   "_Nobody_ *panic.*",
+   0.92,
+   0
+  ],
+  [
+   "bright",
+   "shout",
+   "*Brightness!* *Minimum!*",
+   1,
+   0.5
+  ],
+  [
+   "bit",
+   "gus",
+   "Little bit up.",
+   0.86,
+   0
+  ],
+  [
+   "apps",
+   "shout",
+   "Background *apps?*",
+   1.05,
+   0
+  ],
+  [
+   "gone1",
+   "gus",
+   "Gone.",
+   0.85,
+   0
+  ],
+  [
+   "gone2",
+   "gus",
+   "*Gone.*",
+   0.7,
+   -1
+  ],
+  [
+   "keep",
+   "shout",
+   "How _long_ can you _keep_ that *up?*",
+   1.08,
+   0
+  ],
+  [
+   "day",
+   "pip",
+   "What *day* is it?",
+   0.84,
+   3.5
+  ],
+  [
+   "charger",
+   "pip",
+   "Is that... a *charger?*",
+   0.8,
+   3.5
+  ],
+  [
+   "beauty",
+   "gus",
+   "It's *beautiful.*",
+   0.76,
+   0
+  ],
+  [
+   "okay",
+   "gus",
+   "Okay.",
+   0.74,
+   0
+  ],
+  [
+   "work",
+   "gus",
+   "We can *work* with that.",
+   0.86,
+   0
+  ],
+  [
+   "wait",
+   "gus",
+   "Wait.",
+   0.88,
+   0
+  ],
+  [
+   "what",
+   "shout",
+   "What are you *opening?*",
+   0.92,
+   0
+  ],
+  [
+   "no",
+   "shout",
+   "No. No, no, no, *no,* *no,* *no!*",
+   1.15,
+   1.5
+  ],
+  [
+   "hate",
+   "gus",
+   "I *hate* this job.",
+   0.8,
+   -0.5
+  ]
+ ],
+ "extras": [
+  [
+   "aah1",
+   "crowd1",
+   "Aaaah!",
+   0.8,
+   5
+  ],
+  [
+   "aah2",
+   "crowd2",
+   "Aaaaah!",
+   0.8,
+   3
+  ],
+  [
+   "aah3",
+   "crowd3",
+   "Aah! Aah! Aah!",
+   1.1,
+   6
+  ],
+  [
+   "tooth",
+   "dot",
+   "Not the *Bluetooth!*",
+   1.1,
+   2
+  ],
+  [
+   "yay1",
+   "crowd1",
+   "Yeah!",
+   0.9,
+   5
+  ],
+  [
+   "yay2",
+   "crowd2",
+   "Yay!",
+   0.8,
+   3
+  ],
+  [
+   "yay3",
+   "dot",
+   "We're *saved!*",
+   1,
+   2
+  ],
+  [
+   "huh",
+   "pip",
+   "Hah. Hah. Hah.",
+   1.2,
+   4
+  ]
+ ]
+}
