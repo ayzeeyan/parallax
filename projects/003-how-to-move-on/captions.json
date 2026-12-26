@@ -1,0 +1,118 @@
+{
+ "note": "Label tape. Rows take the spoken words in order: lead is ivory tape, key is ruby tape. The message itself is never captioned, the phone says it.",
+ "phrases": [
+  {
+   "line": "doing",
+   "from": -1,
+   "whole": true,
+   "y": 170,
+   "until": 2.33,
+   "rows": [
+    [
+     "lead",
+     "You were doing"
+    ],
+    [
+     "key",
+     "so well."
+    ]
+   ]
+  },
+  {
+   "line": "profile",
+   "y": 170,
+   "until": 4.73,
+   "rows": [
+    [
+     "lead",
+     "You stopped checking"
+    ],
+    [
+     "key",
+     "their profile."
+    ]
+   ]
+  },
+  {
+   "line": "chats",
+   "y": 170,
+   "until": 7.13,
+   "rows": [
+    [
+     "lead",
+     "Stopped rereading"
+    ],
+    [
+     "key",
+     "the old messages."
+    ]
+   ]
+  },
+  {
+   "line": "song",
+   "y": 170,
+   "until": 10.25,
+   "rows": [
+    [
+     "lead",
+     "Even your song, was"
+    ],
+    [
+     "key",
+     "just a song again."
+    ]
+   ]
+  },
+  {
+   "line": "percent",
+   "y": 170,
+   "until": 12.79,
+   "cut": true,
+   "rows": [
+    [
+     "lead",
+     "One more percent,"
+    ],
+    [
+     "lead",
+     "and you'd be"
+    ],
+    [
+     "key",
+     "completely—"
+    ]
+   ]
+  },
+  {
+   "line": "fine",
+   "y": 800,
+   "until": 18.39,
+   "cut": true,
+   "rows": [
+    [
+     "lead",
+     "Okay..."
+    ],
+    [
+     "key",
+     "We're fine."
+    ]
+   ]
+  },
+  {
+   "line": "over",
+   "y": 785,
+   "until": 26.55,
+   "rows": [
+    [
+     "lead",
+     "Yeah."
+    ],
+    [
+     "key",
+     "We're starting over."
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "fps": 30,
+ "bpm": 75,
+ "seconds": 28,
+ "note": "A beat is 24 frames. Shots: name, start, seconds. Voice starts in seconds. Machine events live in kit/story.py. Editing voice never touches a 3D frame.",
+ "still_from": {"hey": 20},
+ "shots": [
+  [
+   "open",
+   0,
+   2.4
+  ],
+  [
+   "profile",
+   2.4,
+   2.4
+  ],
+  [
+   "chats",
+   4.8,
+   2.4
+  ],
+  [
+   "song",
+   7.2,
+   3.2
+  ],
+  [
+   "almost",
+   10.4,
+   2.4
+  ],
+  [
+   "hey",
+   12.8,
+   2.4
+  ],
+  [
+   "fine",
+   15.2,
+   3.2
+  ],
+  [
+   "fall-count",
+   18.4,
+   0.8
+  ],
+  [
+   "fall-eye",
+   19.2,
+   0.6
+  ],
+  [
+   "fall-song",
+   19.8,
+   0.6
+  ],
+  [
+   "zero",
+   20.4,
+   7.6
+  ]
+ ],
+ "voice": {
+  "doing": 0.3,
+  "profile": 2.55,
+  "chats": 4.92,
+  "song": 7.35,
+  "percent": 10.68,
+  "fine": 15.45,
+  "over": 23.75
+ }
+}

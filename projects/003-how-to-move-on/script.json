@@ -1,0 +1,47 @@
+{
+ "note": "One take per line. *word* carries sentence stress, _word_ is lightened. cut_before drops the take at that word: the message interrupts it.",
+ "voice": {
+  "af_heart": 0.8,
+  "af_bella": 0.2
+ },
+ "cut_before": {
+  "percent": "over"
+ },
+ "lines": [
+  [
+   "doing",
+   "You were doing *so* well.",
+   0.92
+  ],
+  [
+   "profile",
+   "You stopped checking their *profile*.",
+   0.98
+  ],
+  [
+   "chats",
+   "Stopped rereading the old *messages*.",
+   0.98
+  ],
+  [
+   "song",
+   "Even your *song*, was just a song again.",
+   0.94
+  ],
+  [
+   "percent",
+   "One more percent, and you'd be *completely* over them.",
+   0.96
+  ],
+  [
+   "fine",
+   "Okay... We're *fine*.",
+   0.88
+  ],
+[
+   "over",
+   "Yeah. We're starting *over*.",
+   0.88
+  ]
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "id": "p003-fine",
+ "title": "P003 fine",
+ "seconds": 3.2,
+ "fps": 30,
+ "seed": 11,
+ "variants": [
+  "film"
+ ],
+ "inputs": [
+  "projects/003-how-to-move-on/kit/machine.py",
+  "projects/003-how-to-move-on/kit/shots.py",
+  "projects/003-how-to-move-on/kit/story.py",
+  "projects/003-how-to-move-on/assets/MachineSans.ttf",
+  "projects/003-how-to-move-on/assets/screen-0.png",
+  "projects/003-how-to-move-on/assets/screen-1.png",
+  "projects/003-how-to-move-on/assets/screen-2.png",
+  "projects/003-how-to-move-on/assets/screen-3.png",
+  "projects/003-how-to-move-on/assets/screen-4.png",
+  "projects/003-how-to-move-on/assets/screen-5.png",
+  "projects/001-your-phone-sees-upside-down/kit/stage.py",
+  "benchmarks/001-optical-assembly/opus/optics.py",
+  "benchmarks/001-optical-assembly/opus/picture.py",
+  "benchmarks/001-optical-assembly/opus/prescription.json",
+  "benchmarks/001-optical-assembly/opus/scene.py",
+  "benchmarks/001-optical-assembly/opus/shading.py",
+  "benchmarks/001-optical-assembly/opus/shapes.py",
+  "projects/003-how-to-move-on/assets/screen-6.png"
+ ]
+}
