@@ -21,6 +21,10 @@ Keep voice starts and shots in `timeline.json`, and scene timing in a separate f
 - `turn` flips a word when the subject flips. Use it once or twice in a film, never as decoration.
 - Phrases must use every spoken word in order. A mismatch stops the build.
 
+- Another look can keep the timing and replace the drawing. `projects/003-how-to-move-on/post/captions.py` prints label tape
+  from the same layout, for pictures too bright for white type.
+- Never caption a surprise the picture is about to deliver. Put it in the subtitles at its own moment.
+
 ## Look, `studio/grade.py`
 
 One LUT on finished frames before captions. No grain, blur or glow is added in post. Regrade by re-encoding only.

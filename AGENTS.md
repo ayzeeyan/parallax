@@ -60,6 +60,7 @@ Visible media must contain no author identifiers. Keep blind review keys private
 - `projects/001-your-phone-sees-upside-down/` is the first finished Short. Its README has the full pipeline.
 - `projects/001b-your-phone-sees-upside-down/` is its tighter alternative cut and the example for `studio/captions.py`, `studio/grade.py` and `studio/score.py`.
 - `projects/002-noise-cancellation/` is the second subject. It shows one signal driving picture, graph and sound.
+- `projects/003-how-to-move-on/` is the first comedy. One clock drives one machine through every shot, sound and subtitle.
 - Add future productions under `projects/<slug>/`, or one subfolder per shot. See `docs/PRODUCTION.md`.
 - `assets/README.md` covers provenance, rights and large sources.
 - `renders/` contains regenerable scenes, PNGs, logs, plans and timing data.
